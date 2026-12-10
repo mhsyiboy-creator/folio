@@ -1,0 +1,324 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: #101311;
+  --color-surface: #171b18;
+  --color-raised: #222824;
+  --color-fg: #f3f5f2;
+  --color-muted: #a3ada6;
+  --color-faint: #909a93;
+  --color-line: #313a34;
+  --color-accent: #e7efe9;
+  --color-accent-fg: #141816;
+  --color-income: #8fbfa3;
+  --color-expense: #e09a90;
+  --color-track: #2c3530;
+
+  --color-chart-1: #e7efe9;
+  --color-chart-2: #8fbfa3;
+  --color-chart-3: #6d907c;
+  --color-chart-4: #c9c3b6;
+  --color-chart-5: #8e948c;
+  --color-chart-6: #55635b;
+  --color-chart-7: #b7c6bc;
+  --color-chart-8: #3e4b44;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-card: 32px;
+
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.04) inset;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-fg);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-income) 35%, transparent);
+    color: var(--color-fg);
+  }
+}
+
+@layer components {
+  .field {
+    height: 2.75rem;
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-line);
+    background: var(--color-bg);
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--color-fg);
+    transition:
+      border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .field::placeholder {
+    color: var(--color-faint);
+  }
+
+  .field:focus-visible {
+    outline: none;
+    border-color: color-mix(in oklab, var(--color-fg) 45%, var(--color-line));
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-fg) 12%, transparent);
+  }
+
+  .press {
+    transition:
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .meter-fill {
+    transition: width 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  details.fold > summary {
+    list-style: none;
+  }
+
+  details.fold > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.fold .fold-chev {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  details.fold[open] > summary .fold-chev,
+  details.fold[open] > summary > .fold-chev {
+    transform: rotate(180deg);
+  }
+}
+
+.modal-panel {
+  width: min(100% - 2rem, 28rem);
+  max-height: min(40rem, 85dvh);
+}
+
+@media (max-width: 639px) {
+  .modal-panel {
+    width: 100%;
+    max-height: 88dvh;
+    border-right: 0;
+    border-left: 0;
+  }
+}
+
+@keyframes folio-num {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes folio-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes folio-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes folio-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes folio-panel-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.98);
+  }
+}
+
+.num-in {
+  animation: folio-num 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-overlay[data-state="open"] {
+  animation: folio-overlay-in 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-overlay[data-state="closed"] {
+  animation: folio-overlay-out 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-panel[data-state="open"] {
+  animation: folio-panel-in 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-panel[data-state="closed"] {
+  animation: folio-panel-out 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active {
+    transform: none;
+  }
+
+  .meter-fill,
+  .num-in,
+  .modal-overlay,
+  .modal-panel {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press:active {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes folio-strike-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes folio-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.task-strike-text {
+  position: relative;
+  display: inline-block;
+}
+
+.task-strike-text::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 52%;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: right center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.task-strike-done .task-strike-text::after {
+  animation: folio-strike-in 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.task-check-pop {
+  animation: folio-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.realtime-banner {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  right: 0;
+  left: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(calc(100vw - 2rem), 30rem);
+  margin-inline: auto;
+  border: 1px solid color-mix(in oklab, var(--color-income) 35%, var(--color-line));
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--color-surface) 88%, transparent);
+  padding: 2.85rem 0.75rem 0.75rem;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(18px);
+  animation: realtime-banner-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes realtime-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .realtime-banner {
+    animation: none;
+  }
+}

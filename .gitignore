@@ -1,0 +1,29 @@
+node_modules
+
+
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+.output/
+.vercel/
+coverage/
+
+# Logs
+*.log
+
+# IDE and local history
+.history/
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
