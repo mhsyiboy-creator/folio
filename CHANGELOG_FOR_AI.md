@@ -1,6 +1,11 @@
 # AI Changelog
 
-This log records only changes that can be verified from the current workspace. The workspace has no Git metadata, so earlier application changes and their reasons cannot be reconstructed here.
+This log records only changes that can be verified from the current workspace; it does not claim to be a complete application history.
+
+## 2026-12-11
+
+- Added Motion with deferred animation features and reduced-motion support for login presentation, dashboard state and amount transitions, checklist changes, and recurring-expense editing.
+- Replaced the standalone login card with a responsive feature showcase while keeping the existing sign-in flow unchanged.
 
 ## 2026-12-10
 

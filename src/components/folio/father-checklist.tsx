@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { AnimatePresence, m } from "motion/react";
 import { Check, Plus, Trash2, Users, X } from "lucide-react";
 import {
   JALALI_MONTHS,
@@ -312,17 +313,22 @@ export function FatherChecklist({
         </p>
       ) : (
         <ul className="space-y-2">
+          <AnimatePresence initial={false}>
           {items.map((item) => {
             const isDone = item.status === "done";
             const isRejected = item.status === "rejected";
             return (
-              <li
+              <m.li
                 key={item.id}
-                className={`flex items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 transition-all duration-300 ${
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: isDone ? 0.75 : isRejected ? 0.65 : 1, y: 0, scale: isDone ? 0.99 : 1 }}
+                exit={{ opacity: 0, y: -5, scale: 0.98 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className={`flex items-center justify-between gap-2 rounded-2xl border px-3 py-2.5 transition-colors duration-300 ${
                   isDone
-                    ? "task-strike-done border-emerald-500/30 bg-emerald-500/5 opacity-75"
+                    ? "task-strike-done border-emerald-500/30 bg-emerald-500/5"
                     : isRejected
-                      ? "border-red-500/30 bg-red-500/5 opacity-65"
+                      ? "border-red-500/30 bg-red-500/5"
                       : "border-line bg-bg/50"
                 }`}
               >
@@ -418,9 +424,10 @@ export function FatherChecklist({
                     </button>
                   ) : null}
                 </div>
-              </li>
+              </m.li>
             );
           })}
+          </AnimatePresence>
         </ul>
       )}
 

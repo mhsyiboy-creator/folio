@@ -15,5 +15,5 @@
 
 ## Remaining
 
-- No application source changes were requested or made. Revisit this checkpoint when architecture, schema, auth, or platform behavior changes.
+- Revisit the focused guides when future changes affect their finance, authentication, database, or platform contracts.
 - Fine-grained descriptions of individual low-complexity presentation components are intentionally omitted; use the repository map and relevant component source as needed.

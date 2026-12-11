@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { m } from "motion/react";
 import { RefreshCw } from "lucide-react";
 import { LoginCard } from "@/components/folio/login-card";
 import {
@@ -95,7 +96,12 @@ function UserPanel({ userId }: { userId: string }) {
   const parent = isParent(board.me.role);
 
   return (
-    <div className="space-y-4 pt-4">
+    <m.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.32 }}
+      className="space-y-4 pt-4"
+    >
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-xs text-faint">پنل کاربری</p>
@@ -135,7 +141,7 @@ function UserPanel({ userId }: { userId: string }) {
       <Members board={board} busy={busy} run={run} />
       {parent ? <HouseholdSettings board={board} busy={busy} run={run} /> : <JoinBox busy={busy} run={run} />}
       <Categories board={board} busy={busy} run={run} />
-    </div>
+    </m.div>
   );
 }
 

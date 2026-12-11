@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { AnimatePresence, m } from "motion/react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -15,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { CategoryIcon } from "@/components/folio/icons";
+import { AnimatedNumber } from "@/components/folio/animated-number";
 import { BetaBadge } from "@/components/folio/beta-badge";
 import { ComingSoonTeaser } from "@/components/folio/coming-soon-teaser";
 import { FatherChecklist } from "@/components/folio/father-checklist";
@@ -798,7 +800,12 @@ function Ledger({
         <p className={`mt-3 text-sm ${error ? "text-expense" : "text-income"}`}>{error || flash}</p>
       )}
 
-      <section className="relative mt-4 overflow-hidden rounded-card border border-line bg-gradient-to-br from-surface via-surface to-raised/85 p-5 shadow-panel sm:p-6">
+      <m.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="relative mt-4 overflow-hidden rounded-card border border-line bg-gradient-to-br from-surface via-surface to-raised/85 p-5 shadow-panel sm:p-6"
+      >
         <div
           className="pointer-events-none absolute -top-20 -left-20 h-44 w-44 rounded-full bg-income/10 blur-3xl"
           aria-hidden="true"
@@ -844,6 +851,14 @@ function Ledger({
           </button>
         </div>
 
+        <AnimatePresence mode="wait" initial={false}>
+        <m.div
+          key={summaryTab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.24 }}
+        >
         {summaryTab === "family" ? (
           <div className="relative mt-5">
             <div className="flex items-center justify-between gap-2">
@@ -862,12 +877,11 @@ function Ledger({
             </div>
 
             <p
-              key={`fam-${remaining}`}
-              className={`num-in mt-2 font-display text-[2rem] font-bold leading-tight tracking-tight tabular-nums sm:text-[2.6rem] ${
+              className={`mt-2 font-display text-[2rem] font-bold leading-tight tracking-tight tabular-nums sm:text-[2.6rem] ${
                 remaining < 0 ? "text-expense" : "text-fg"
               }`}
             >
-              {formatNumber(remaining)}
+              <AnimatedNumber value={remaining} />
               <span className="ms-2 inline-block rounded-lg bg-raised/90 px-2 py-0.5 align-middle text-xs font-medium text-muted sm:text-sm">
                 تومان
               </span>
@@ -882,7 +896,7 @@ function Ledger({
                   </span>
                 </div>
                 <p className="mt-2 text-base font-semibold tabular-nums text-income sm:text-lg">
-                  {formatNumber(income)}
+                  <AnimatedNumber value={income} />
                   <span className="ms-1 text-[11px] font-normal text-faint">تومان</span>
                 </p>
               </div>
@@ -895,7 +909,7 @@ function Ledger({
                   </span>
                 </div>
                 <p className="mt-2 text-base font-semibold tabular-nums text-expense sm:text-lg">
-                  {formatNumber(expense)}
+                  <AnimatedNumber value={expense} />
                   <span className="ms-1 text-[11px] font-normal text-faint">تومان</span>
                 </p>
               </div>
@@ -978,12 +992,11 @@ function Ledger({
             </div>
 
             <p
-              key={`me-${myRemaining}`}
-              className={`num-in mt-2 font-display text-[2rem] font-bold leading-tight tracking-tight tabular-nums sm:text-[2.6rem] ${
+              className={`mt-2 font-display text-[2rem] font-bold leading-tight tracking-tight tabular-nums sm:text-[2.6rem] ${
                 myRemaining < 0 ? "text-expense" : "text-fg"
               }`}
             >
-              {formatNumber(myRemaining)}
+              <AnimatedNumber value={myRemaining} />
               <span className="ms-2 inline-block rounded-lg bg-raised/90 px-2 py-0.5 align-middle text-xs font-medium text-muted sm:text-sm">
                 تومان
               </span>
@@ -998,7 +1011,7 @@ function Ledger({
                   </span>
                 </div>
                 <p className="mt-2 text-base font-semibold tabular-nums text-income sm:text-lg">
-                  {formatNumber(myIncome)}
+                  <AnimatedNumber value={myIncome} />
                   <span className="ms-1 text-[11px] font-normal text-faint">تومان</span>
                 </p>
               </div>
@@ -1011,7 +1024,7 @@ function Ledger({
                   </span>
                 </div>
                 <p className="mt-2 text-base font-semibold tabular-nums text-expense sm:text-lg">
-                  {formatNumber(myExpense)}
+                  <AnimatedNumber value={myExpense} />
                   <span className="ms-1 text-[11px] font-normal text-faint">تومان</span>
                 </p>
                 {expense > 0 ? (
@@ -1098,7 +1111,9 @@ function Ledger({
             </div>
           </div>
         )}
-      </section>
+        </m.div>
+        </AnimatePresence>
+      </m.section>
 
       <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
         <FilterChip active={filter === "all"} onClick={() => setFilter("all")}>

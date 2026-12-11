@@ -22,7 +22,8 @@ Server functions derive identity from verified session context and scope househo
 
 ## Technologies and conventions
 
-- React 19, TypeScript (strict), TanStack Start/Router, Tailwind CSS v4, and Vite.
+- React 19, TypeScript (strict), TanStack Start/Router, Tailwind CSS v4, Vite, and Motion.
+- Motion uses `LazyMotion` with asynchronously loaded DOM animation features; the root `MotionConfig` respects the viewer's reduced-motion preference.
 - Better Auth provides session handling and OAuth; `pg` connects to Neon, while PGlite provides a process-local preview fallback.
 - PostgreSQL schema changes are ordered SQL files in the top-level `migrations/` directory. Do not edit generated route-tree output by hand.
 - The document shell sets `lang="fa"` and `dir="rtl"` and loads Vazirmatn. User-facing amounts and dates are formatted for Persian users; see [finance domain](docs/finance-domain.md).
@@ -90,4 +91,4 @@ The scripts are declared in [package.json](package.json):
 - Database fields and types use names such as `rials`/`monthly_rials`, while UI labels and formatters say Toman and format the stored number directly. Confirm the intended unit convention before introducing conversions or integrations.
 - Checklist task records are stored in the database, but task completion/rejection status and older custom checklist entries are stored in browser `localStorage`.
 - The app-data connector SDK and P2P module exist, but no current user-facing connector or P2P workflow was found in the route/component call graph.
-- The workspace has no Git metadata, so application-history claims cannot be verified from commits here. See [CHANGELOG_FOR_AI.md](CHANGELOG_FOR_AI.md).
+- The AI changelog records only workspace-verifiable changes and is not a complete application history; see [CHANGELOG_FOR_AI.md](CHANGELOG_FOR_AI.md).
