@@ -35,6 +35,12 @@ Migrations are applied by two paths using the same ordering helper in `scripts/m
 
 When adding schema, use a new ordered top-level migration and preserve idempotent application semantics. Keep any user-scoped data tied to verified identity and the household boundary; avoid relying on browser-supplied role or household IDs.
 
+### Financial insight relationships and access
+
+Migration `0009_financial_insights.sql` adds the nullable `transactions.expense_owner_member_id` reference, backfills existing expenses to their previous `member_id`, and creates the `recurring_expense_decisions` table. `0010_expense_payer.sql` adds nullable `payer_member_id` without guessing historical payers. The legacy `member_id` relationship is retained; new private beneficiaries and known payers are checked against the signed-in member's household, while a null expense owner explicitly marks a shared expense. Non-parent members may assign a private expense only to themselves and may only record themselves as payer.
+
+Recurring decision rows are household scoped, unique by `(household_id, signature)`, and never use a browser-supplied household or member ID as authority. `saveRecurringExpenseDecision` uses `authMiddleware`, permits a parent/admin, derives the household from `context.userId`, validates the signature against a pattern in that household (or a previous decision in that household), and upserts only within that household. Snapshot reads also filter decisions by the verified household. Other family members can see insights already present in their household board but are not given decision controls.
+
 ## Connector integration
 
 `src/lib/app-data/` is platform connector infrastructure for tools such as Google Drive, Calendar, Gmail, Outlook, Teams, or MCP. It is not currently called by an app screen in the route/component tree.

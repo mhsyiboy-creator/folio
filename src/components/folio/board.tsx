@@ -20,6 +20,7 @@ import { ComingSoonTeaser } from "@/components/folio/coming-soon-teaser";
 import { FatherChecklist } from "@/components/folio/father-checklist";
 import { chartFill } from "@/components/folio/chart-colors";
 import { FeedbackWidget } from "@/components/folio/feedback-widget";
+import { ExpenseInsights } from "@/components/folio/expense-insights";
 import { NotificationsBell } from "@/components/folio/notifications-bell";
 import { PocketSection } from "@/components/folio/pocket";
 import { SearchPanel } from "@/components/folio/search-panel";
@@ -1111,6 +1112,8 @@ function Ledger({
         ))}
       </div>
 
+      <ExpenseInsights board={board} month={month} busy={busy} run={run} />
+
       <Fold id="tag-monthly-checklist" title="چک‌لیست ماهانه من" hint="کارهای شخصی هر عضو در این ماه" open>
         <FatherChecklist board={board} month={month} busy={busy} run={run} />
       </Fold>
@@ -1283,14 +1286,16 @@ function MemberSelect({
   board,
   value,
   onChange,
+  label,
 }: {
   board: Board;
   value: string;
   onChange: (id: string) => void;
+  label: string;
 }) {
   if (!isParent(board.me.role)) return null;
   return (
-    <Field label="برای چه کسی">
+    <Field label={label}>
       <select className="field" value={value} onChange={(e) => onChange(e.target.value)}>
         {board.members.map((m) => (
           <option key={m.id} value={m.id}>
@@ -1322,6 +1327,8 @@ function TxForm({
     note: string;
     date: string;
     memberId: string;
+    payerMemberId: string | null;
+    expenseOwnerMemberId: string | null;
   }) => void;
 }) {
   const today = currentJalaliMonth();
@@ -1331,6 +1338,10 @@ function TxForm({
   const [category, setCategory] = useState(initial?.category ?? "food");
   const [note, setNote] = useState(initial?.note ?? "");
   const [memberId, setMemberId] = useState(initial?.memberId ?? board.me.id);
+  const [payerMemberId, setPayerMemberId] = useState(initial?.payerMemberId ?? (initial ? "" : board.me.id));
+  const [expenseOwnerMemberId, setExpenseOwnerMemberId] = useState<string | null>(
+    initial ? initial.expenseOwnerMemberId : board.me.id,
+  );
   const [date, setDate] = useState(initialJ);
   const [formError, setFormError] = useState("");
   const cats = categoriesFor(kind, board.categories);
@@ -1354,6 +1365,8 @@ function TxForm({
           note,
           date: gregorianIso(date.jy, date.jm, date.jd),
           memberId,
+          payerMemberId: kind === "expense" ? payerMemberId || null : null,
+          expenseOwnerMemberId: kind === "expense" ? expenseOwnerMemberId : null,
         });
         if (!initial) {
           setAmount("");
@@ -1388,7 +1401,60 @@ function TxForm({
           ))}
         </select>
       </Field>
-      <MemberSelect board={board} value={memberId} onChange={setMemberId} />
+      {kind === "income" ? (
+        <MemberSelect board={board} value={memberId} onChange={setMemberId} label="درآمد برای" />
+      ) : isParent(board.me.role) ? (
+        <Field label="پرداخت‌کننده">
+          <select
+            className="field"
+            value={payerMemberId || "unknown"}
+            onChange={(event) => {
+              const nextPayer = event.target.value === "unknown" ? "" : event.target.value;
+              setPayerMemberId(nextPayer);
+              if (!initial && !expenseOwnerMemberId) setMemberId(nextPayer || board.me.id);
+            }}
+          >
+            <option value="unknown">ثبت نشده / نامشخص</option>
+            {board.members.map((member) => (
+              <option key={member.id} value={member.id}>
+                {member.title}{member.isMe ? " (من)" : ""}
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : (
+        <p className="text-sm text-muted">
+          پرداخت‌کننده: {initial ? initial.payerMemberId ? memberTitle(board, initial.payerMemberId) : "ثبت نشده" : "شما"}
+        </p>
+      )}
+      {kind === "expense" ? (
+        <Field label="این هزینه به عهدهٔ چه کسی است؟">
+          <select
+            className="field"
+            value={expenseOwnerMemberId ?? "shared"}
+            onChange={(event) => {
+              const nextOwner = event.target.value === "shared" ? null : event.target.value;
+              setExpenseOwnerMemberId(nextOwner);
+              if (nextOwner) setMemberId(nextOwner);
+              else if (!initial) setMemberId(payerMemberId || board.me.id);
+            }}
+          >
+            <option value="shared">مشترک برای کل خانواده</option>
+            {board.members
+              .filter((member) => board.me.role === "parent" || member.id === board.me.id)
+              .map((member) => (
+                <option key={member.id} value={member.id}>
+                  خصوصی برای {member.title}{member.isMe ? " (من)" : ""}
+                </option>
+              ))}
+          </select>
+        </Field>
+      ) : null}
+      {kind === "expense" ? (
+        <p className="-mt-2 text-xs leading-5 text-faint">
+          پرداخت‌کننده با صاحبِ هزینه فرق دارد؛ هزینهٔ مشترک بین اعضا تقسیم نمی‌شود.
+        </p>
+      ) : null}
       <JalaliPicker value={date} onChange={setDate} />
       <Field label="یادداشت">
         <input className="field" value={note} maxLength={140} placeholder="اختیاری" onChange={(e) => setNote(e.target.value)} />
@@ -1429,7 +1495,13 @@ function TxRow({
               <span className="truncate font-medium">{categoryLabel(tx.category, board.categories)}</span>
             </span>
             <span className="mt-0.5 block truncate text-xs text-faint">
-              {memberTitle(board, tx.memberId)} · {formatJalaliDay(tx.date)}
+              {tx.kind === "expense"
+                ? `${tx.payerMemberId ? `پرداخت توسط ${memberTitle(board, tx.payerMemberId)}` : "پرداخت‌کننده ثبت نشده"} · ${
+                    tx.expenseOwnerMemberId
+                      ? `خصوصیِ ${memberTitle(board, tx.expenseOwnerMemberId)}`
+                      : "مشترک"
+                  }`
+                : memberTitle(board, tx.memberId)} · {formatJalaliDay(tx.date)}
               {tx.note ? ` · ${tx.note}` : ""}
             </span>
           </span>
@@ -1605,7 +1677,7 @@ function InstForm({
           </select>
         </Field>
       </div>
-      <MemberSelect board={board} value={memberId} onChange={setMemberId} />
+      <MemberSelect board={board} value={memberId} onChange={setMemberId} label="قسط به نام چه کسی است؟" />
       {childOwner ? (
         <>
           <Field label="نمایش قسط">

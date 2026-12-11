@@ -57,8 +57,9 @@ test("hashtags find pocket money and my installments", () => {
     members,
     categories: [{ id: "c1", kind: "expense", label: "مدرسه", hashtag: "مدرسه" }],
     transactions: [
-      { id: "t1", memberId: "kid", kind: "expense", rials: 20_000, category: "pocket", note: "تنقلات", date: "2026-12-01" },
+      { id: "t1", memberId: "kid", payerMemberId: "kid", expenseOwnerMemberId: "kid", kind: "expense", rials: 20_000, category: "pocket", note: "تنقلات", date: "2026-12-01" },
     ],
+    recurringExpenseDecisions: [],
     installments: [
       { id: "i1", memberId: "kid", title: "گوشی", monthlyRials: 5_000_000, totalCount: 6, paidCount: 1, startJy: 1404, startJm: 1, note: "", visibility: "private" },
     ],
@@ -83,7 +84,9 @@ test("hashtags find pocket money and my installments", () => {
 test("migration stores visibility and drops nothing required", async () => {
   const pg = new PGlite();
   await pg.waitReady;
-  const files = readdirSync("migrations").filter((name) => name.endsWith(".sql")).sort();
+  const files = readdirSync("migrations")
+    .filter((name) => name.endsWith(".sql") && name !== "0009_financial_insights.sql" && name !== "0010_expense_payer.sql")
+    .sort();
   for (const name of files) {
     await pg.exec(readFileSync(`migrations/${name}`, "utf8"));
   }
@@ -99,12 +102,34 @@ test("migration stores visibility and drops nothing required", async () => {
       ('c1', 'h', 'kid', 'کتاب', 500, 4, 0, 1404, 1, '', 'private');
     insert into categories (id, household_id, kind, label, hashtag) values ('cat', 'h', 'expense', 'مدرسه', 'مدرسه');
     insert into allowances (id, household_id, child_id, monthly_rials, note) values ('al', 'h', 'kid', 2000, 'هفتگی');
+    insert into transactions (id, household_id, member_id, kind, rials, category, note, gdate)
+      values ('tx-legacy', 'h', 'kid', 'expense', 1250, 'food', 'خوراک', '2026-03-21');
   `);
+  await pg.exec(readFileSync("migrations/0009_financial_insights.sql", "utf8"));
+  await pg.exec(readFileSync("migrations/0010_expense_payer.sql", "utf8"));
   const rows = await pg.query<{ title: string; visibility: string }>("select title, visibility from installments order by title");
   const titles = rows.rows.map((row) => row.title).sort();
   assert.deepEqual(titles, ["کتاب", "وام"].sort());
   assert.equal(rows.rows.find((row) => row.title === "وام")?.visibility, "parents");
   const tags = await pg.query<{ hashtag: string }>("select hashtag from categories");
   assert.equal(tags.rows[0]?.hashtag, "مدرسه");
+  const expenses = await pg.query<{ expense_owner_member_id: string | null }>(
+    "select expense_owner_member_id from transactions where id = 'tx-legacy'",
+  );
+  assert.equal(expenses.rows[0]?.expense_owner_member_id, "kid");
+  await pg.exec(`
+    insert into transactions (id, household_id, member_id, kind, rials, category, note, gdate, expense_owner_member_id, payer_member_id)
+      values ('tx-shared', 'h', 'dad', 'expense', 2500, 'housing', 'خانه', '2026-03-22', null, null);
+  `);
+  await pg.exec(readFileSync("migrations/0009_financial_insights.sql", "utf8"));
+  await pg.exec(readFileSync("migrations/0010_expense_payer.sql", "utf8"));
+  const shared = await pg.query<{ expense_owner_member_id: string | null }>(
+    "select expense_owner_member_id from transactions where id = 'tx-shared'",
+  );
+  assert.equal(shared.rows[0]?.expense_owner_member_id, null);
+  const payer = await pg.query<{ payer_member_id: string | null }>(
+    "select payer_member_id from transactions where id = 'tx-legacy'",
+  );
+  assert.equal(payer.rows[0]?.payer_member_id, null);
   await pg.close();
 });

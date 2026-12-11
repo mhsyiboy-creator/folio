@@ -32,6 +32,8 @@ These are platform contracts. Review [AGENTS.md](../AGENTS.md) before changing t
 
 Avoid edits to already-applied migrations unless there is a deliberate migration strategy. Add a new sequence file under top-level `migrations/`; the nested `migrations/auth/` directory is not scanned by the runners.
 
+`0009_financial_insights.sql` adds the nullable expense-beneficiary relationship, backfills legacy expense attribution without deleting rows, and creates the household-scoped recurring-expense decision table. `0010_expense_payer.sql` adds a nullable payer reference and intentionally leaves historical payers unknown. Both follow the existing ordered, top-level migration mechanism for PGlite and Neon.
+
 ## Tests and checks
 
 `npm test` runs Node's built-in test runner for `scripts/**/*.test.mjs` plus selected TypeScript tests under `src/lib/`. Existing focused tests include migration ordering, preview management, app-env merge behavior, PWA injection, auth invariants, sign-out sequencing, notification archive, preview path handling, auth/gate identity, budget access, and connector readiness/calls.
@@ -43,5 +45,9 @@ Useful focused checks:
 - `npm run check:auth` while the dev server is live.
 - `node scripts/browser-smoke.mjs` for desktop/mobile browser checks (the script may create screenshots or other QA output; review its usage before running where preservation constraints apply).
 - `npm run preview:restart` only after a fresh successful build when validating production output.
+
+Financial-analysis tests in `src/lib/budget/insights.test.ts` cover Jalali year/month boundaries, empty and missing-history cases, weekly/monthly recurrence, private/shared attribution, report output, and avoiding top-insight transaction double-counting. `src/lib/budget/privacy.test.ts` verifies migration replay and legacy expense backfill. Both are included in `npm test`; run them alone with `node --experimental-strip-types --test src/lib/budget/insights.test.ts src/lib/budget/privacy.test.ts`.
+
+The feature reuses the authenticated household board and existing server-function boundary; it adds no AI API, third-party service, or dependency. Installment schedules currently retain a paid count but no dated payment events, so the monthly analysis does not report installments as paid during a particular month.
 
 `npm run format` uses Prettier in write mode; do not run it as a read-only check.

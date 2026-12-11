@@ -6,7 +6,7 @@ Folio is a Persian, right-to-left household finance and planning web app. Its ma
 
 ```text
 TanStack file routes
-  ├─ /                  → FolioScreen → HouseholdApp
+  ├─ /                  → FolioScreen → HouseholdApp (including monthly expense insights)
   ├─ /panel             → PanelRoute (member, household, category, approval settings)
   ├─ /login, /signup    → sign-in UI; signup currently redirects to /login
   └─ /api/auth/$        → Better Auth handlers
@@ -34,9 +34,9 @@ Server functions derive identity from verified session context and scope househo
 | Area | Purpose |
 | --- | --- |
 | `src/routes/` | File routes, root document shell, login, household panel, and auth API route |
-| `src/components/folio/` | Main household board and finance, allowance, checklist, notification, feedback, and panel UI |
+| `src/components/folio/` | Main household board and finance, monthly insights, allowance, checklist, notification, feedback, and panel UI |
 | `src/components/ui/` | Reusable UI primitives |
-| `src/lib/budget/` | Finance types, Jalali date and amount helpers, access rules, and server operations |
+| `src/lib/budget/` | Finance types, Jalali date and amount helpers, pure financial analysis, access rules, and server operations |
 | `src/lib/auth/` | Better Auth client/server, verified identity middleware, preview OAuth, and gate identity |
 | `src/lib/app-data/` | Server-side Grok connector calls and connector readiness/error helpers |
 | `src/lib/db.ts` | Shared Neon/PGlite SQL adapter and PGlite migration bootstrap |

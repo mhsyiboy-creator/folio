@@ -5,7 +5,7 @@ import {
   parseGregorianIso,
   shiftJalaliMonth,
   todayJalaali,
-} from "@/lib/budget/jalali";
+} from "./jalali.ts";
 
 export type Kind = "income" | "expense";
 export type Role = "parent" | "member";
@@ -72,12 +72,30 @@ export type FeedbackNote = {
 
 export type Tx = {
   id: string;
+  /** Legacy member association; expense ownership is explicit below. */
   memberId: string;
+  /** Historical payer is unknown unless separately recorded. */
+  payerMemberId: string | null;
+  /** Expense beneficiary; null means the expense belongs to the household. */
+  expenseOwnerMemberId: string | null;
   kind: Kind;
   rials: number;
   category: string;
   note: string;
   date: string;
+};
+
+export type RecurringFrequency = "weekly" | "monthly";
+export type RecurringDecisionStatus = "confirmed" | "dismissed";
+
+export type RecurringExpenseDecision = {
+  signature: string;
+  status: RecurringDecisionStatus;
+  title: string;
+  frequency: RecurringFrequency;
+  expectedRials: number;
+  category: string;
+  ownerMemberId: string | null;
 };
 
 export type Installment = {
@@ -122,6 +140,7 @@ export type Board = {
   me: { id: string; role: Role; title: string; generation: Generation; isAdmin: boolean };
   members: Member[];
   transactions: Tx[];
+  recurringExpenseDecisions: RecurringExpenseDecision[];
   installments: Installment[];
   categories: CustomCategory[];
   allowances: Allowance[];

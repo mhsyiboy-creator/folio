@@ -8,7 +8,7 @@ Folio presents a shared household budget in Persian and RTL layout. Routes are d
 - `/panel` renders member/household configuration and admin actions through `PanelRoute`.
 - `/signup` redirects to `/login`; it is not a separate sign-up screen.
 
-`HouseholdApp` composes the finance board, search, charts, installments, allowances, checklist, notifications, and coming-soon teaser. `PanelRoute` manages members, categories, invite/join behavior, profile and approval actions, household goal/name, and admin feedback.
+`HouseholdApp` composes the finance board, search, charts, monthly expense insights, installments, allowances, checklist, notifications, and coming-soon teaser. `PanelRoute` manages members, categories, invite/join behavior, profile and approval actions, household goal/name, and admin feedback.
 
 ## Domain model and schema
 
@@ -21,8 +21,9 @@ Top-level migrations are the schema source of truth:
 | `households` | Household name, invite code, creator |
 | `members` | Household membership, optional linked auth `user_id`, title, role, generation, admin flag |
 | `goals` | One savings goal per household |
-| `transactions` | Income/expense entries assigned to a household member |
+| `transactions` | Income/expense entries; `member_id` preserves the legacy associated member/income recipient, `payer_member_id` records a known expense payer, and `expense_owner_member_id` identifies a private beneficiary or is null for shared expenses |
 | `installments` | Member-owned recurring payment schedule and visibility |
+| `recurring_expense_decisions` | Household-scoped parent/admin confirmation or dismissal and edited estimate for a detected expense pattern |
 | `categories` | Household custom income/expense categories and unique hashtag |
 | `allowances`, `allowance_payments` | Child monthly allowance configuration and per-month payment |
 | `approval_requests` | Member requests and workflow status, optionally directed to a recipient |
@@ -31,7 +32,7 @@ Top-level migrations are the schema source of truth:
 | `feature_teaser_settings`, `feature_teaser_votes` | Global teaser count and countdown settings/votes |
 | Better Auth `"user"`, `"session"`, `"account"`, `"verification"` | Auth identity/session schema in `0001_auth.sql` |
 
-The migration files `0001_` through `0008_` are sorted and applied by filename. The auth-schema copy under `migrations/auth/` is nested and ignored by both non-recursive migration runners; the top-level `migrations/0001_auth.sql` is what the current runners discover.
+The migration files `0001_` through `0010_` are sorted and applied by filename. The auth-schema copy under `migrations/auth/` is nested and ignored by both non-recursive migration runners; the top-level `migrations/0001_auth.sql` is what the current runners discover.
 
 ## Server boundary and permission rules
 
@@ -64,6 +65,11 @@ Important role distinctions:
 - Transaction dates persist as Gregorian SQL `date` values. `budget/jalali.ts` converts dates for the UI, uses the `Asia/Tehran` timezone for “today,” and implements Jalali month lengths and navigation.
 - Installment state derives from the Jalali month index and `paidCount`: before/after schedule, paid, due, upcoming, or overdue. `behindCount` and `dueInMonth` build on this state.
 - `expenseTotals`, `sumKind`, and `buildSearchDocs` are pure model helpers used by board summaries/charts/search.
+- `src/lib/budget/insights.ts` contains pure month-comparison, attribution, recurring-pattern, report, and ranked-insight calculations. Expense month boundaries use `inJalaliMonth` and previous-month navigation uses `shiftJalaliMonth`; comparisons therefore follow Jalali month/year changes rather than Gregorian month labels.
+- Monthly comparison sums expense transactions only. A previous-month baseline is available only when at least one expense was recorded then. Percentage change is `(current - previous) / previous`; it is left undefined when the previous total is zero, rather than inventing an infinite percentage. New categories still show their actual current and prior totals.
+- Expense attribution is independent of payment: `expense_owner_member_id` names one private beneficiary or is null for a family-shared expense; `payer_member_id` records a known payer. The original `member_id` relationship is retained for compatibility and remains the income recipient. Migration `0009_financial_insights.sql` backfills existing expenses to their prior member attribution so existing totals are preserved. `0010_expense_payer.sql` adds the payer reference without guessing who paid for historical entries; older payers remain unknown until edited. Private-member percentages are shares of private expenses only. Shared expenses are reported separately and never split among members.
+- Recurrence detection is a suggestion, not a transaction generator. It groups expense entries with a non-empty normalized description, category, and beneficiary, requires at least three distinct occurrence dates, checks weekly (6–8 day) or monthly (26–35 day) intervals, and requires amounts within 30% of the median. Median occurrence amount is the estimate. A parent/admin decision is saved separately as confirmed or dismissed, and can edit title, frequency, and estimate. Only confirmed patterns appear as confirmed in reports/top insights; dismissing or confirming never creates an expense or obligation.
+- The Persian monthly report is deterministic and uses only ledger totals, available month-on-month category changes, confirmed-pattern estimates, and recorded private/shared attribution. The homepage ranks at most three groups by actual current-month spending with a positive-change boost; confirmed recurring transactions are removed from category groups before ranking so a payment is not counted twice. Installment schedules currently retain only a paid count, not payment dates or events, so the insights do not claim a scheduled installment was actually paid in a given month.
 
 ## Persistence split and local behavior
 

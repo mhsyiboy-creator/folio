@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import type { Sql } from "@/lib/db";
 import { formatFeedbackTimestamp } from "@/lib/budget/feedback-time";
+import { detectRecurringExpenses } from "@/lib/budget/insights";
 import {
   canAssignChecklistTask,
   canManageChecklistAssignments,
@@ -26,6 +27,8 @@ import {
   type Kind,
   type Member,
   type Role,
+  type RecurringDecisionStatus,
+  type RecurringFrequency,
   type Tx,
   type Visibility,
 } from "@/lib/budget/model";
@@ -117,11 +120,27 @@ async function snapshot(db: Sql, userId: string): Promise<Board> {
     category: string;
     note: string;
     gdate: unknown;
+    expense_owner_member_id: string | null;
+    payer_member_id: string | null;
   }>`
-    select id, member_id, kind, rials, category, note, gdate
+    select id, member_id, kind, rials, category, note, gdate, expense_owner_member_id, payer_member_id
     from transactions
     where household_id = ${me.household_id}
     order by gdate desc, created_at desc
+  `;
+  const recurringRows = await db<{
+    signature: string;
+    status: string;
+    title: string;
+    frequency: string;
+    expected_rials: unknown;
+    category: string;
+    owner_member_id: string | null;
+  }>`
+    select signature, status, title, frequency, expected_rials, category, owner_member_id
+    from recurring_expense_decisions
+    where household_id = ${me.household_id}
+    order by updated_at desc
   `;
   const instRows = await db<{
     id: string;
@@ -196,6 +215,8 @@ async function snapshot(db: Sql, userId: string): Promise<Board> {
   const transactions: Tx[] = txRows.map((row) => ({
     id: row.id,
     memberId: row.member_id,
+    payerMemberId: row.payer_member_id,
+    expenseOwnerMemberId: row.expense_owner_member_id,
     kind: row.kind === "income" ? "income" : "expense",
     rials: asNum(row.rials),
     category: row.category,
@@ -314,6 +335,15 @@ async function snapshot(db: Sql, userId: string): Promise<Board> {
     },
     members,
     transactions,
+    recurringExpenseDecisions: recurringRows.map((row) => ({
+      signature: row.signature,
+      status: row.status === "dismissed" ? "dismissed" : "confirmed",
+      title: row.title,
+      frequency: row.frequency === "weekly" ? "weekly" : "monthly",
+      expectedRials: asNum(row.expected_rials),
+      category: row.category,
+      ownerMemberId: row.owner_member_id,
+    })),
     installments,
     categories: categoryRows.map((row) => ({
       id: row.id,
@@ -399,11 +429,13 @@ type TxInput = {
   note: string;
   date: string;
   memberId: string;
+  payerMemberId?: string | null;
+  expenseOwnerMemberId: string | null;
 };
 
 function parseTx(input: unknown): TxInput {
   if (!input || typeof input !== "object") throw new Error("ورودی نامعتبر است");
-  const v = input as TxInput;
+  const v = input as Omit<TxInput, "expenseOwnerMemberId"> & { expenseOwnerMemberId?: string | null };
   if (v.kind !== "income" && v.kind !== "expense") throw new Error("نوع تراکنش نامعتبر است");
   if (!Number.isSafeInteger(v.rials) || v.rials <= 0 || v.rials > 1_000_000_000_000_000) {
     throw new Error("مبلغ نامعتبر است");
@@ -421,6 +453,15 @@ function parseTx(input: unknown): TxInput {
     note: v.note.trim(),
     date: v.date,
     memberId: v.memberId,
+    payerMemberId: v.kind === "expense" && typeof v.payerMemberId === "string" ? v.payerMemberId : null,
+    expenseOwnerMemberId:
+      v.kind === "expense"
+        ? typeof v.expenseOwnerMemberId === "string"
+          ? v.expenseOwnerMemberId
+          : v.expenseOwnerMemberId === null
+            ? null
+            : v.memberId
+        : null,
   };
 }
 
@@ -539,11 +580,26 @@ export const addTransaction = createServerFn({ method: "POST" })
     const db = await sql();
     const me = await mustMe(db, context.userId);
     const memberId = me.role === "parent" ? data.memberId : me.id;
+    const payerMemberId = data.kind === "expense" ? data.payerMemberId : null;
     await memberInHome(db, me.household_id, memberId);
+    if (payerMemberId) {
+      await memberInHome(db, me.household_id, payerMemberId);
+      if (me.role !== "parent" && payerMemberId !== me.id) {
+        throw new Error("فقط سرپرست می‌تواند پرداخت‌کنندهٔ دیگری را انتخاب کند");
+      }
+    }
+    if (data.expenseOwnerMemberId) {
+      await memberInHome(db, me.household_id, data.expenseOwnerMemberId);
+      if (me.role !== "parent" && data.expenseOwnerMemberId !== me.id) {
+        throw new Error("هزینهٔ خصوصی را فقط به نام خودتان ثبت کنید");
+      }
+    }
     await assertCategory(db, me.household_id, data.kind, data.category);
     await db`
-      insert into transactions (id, household_id, member_id, kind, rials, category, note, gdate)
-      values (${crypto.randomUUID()}, ${me.household_id}, ${memberId}, ${data.kind}, ${data.rials}, ${data.category}, ${data.note}, ${data.date})
+      insert into transactions
+        (id, household_id, member_id, payer_member_id, kind, rials, category, note, gdate, expense_owner_member_id)
+      values
+        (${crypto.randomUUID()}, ${me.household_id}, ${memberId}, ${payerMemberId}, ${data.kind}, ${data.rials}, ${data.category}, ${data.note}, ${data.date}, ${data.expenseOwnerMemberId})
     `;
     return snapshot(db, context.userId);
   });
@@ -555,20 +611,105 @@ export const updateTransaction = createServerFn({ method: "POST" })
     if (!data.id) throw new Error("تراکنش پیدا نشد");
     const db = await sql();
     const me = await mustMe(db, context.userId);
-    const rows = await db<{ id: string; member_id: string; household_id: string }>`
-      select id, member_id, household_id from transactions where id = ${data.id} limit 1
+    const rows = await db<{
+      id: string;
+      member_id: string;
+      household_id: string;
+      payer_member_id: string | null;
+    }>`
+      select id, member_id, household_id, payer_member_id from transactions where id = ${data.id} limit 1
     `;
     const row = rows[0];
     if (!row || row.household_id !== me.household_id) throw new Error("تراکنش پیدا نشد");
     if (me.role !== "parent" && row.member_id !== me.id) throw new Error("اجازه ویرایش این تراکنش را ندارید");
     const memberId = me.role === "parent" ? data.memberId : row.member_id;
+    const payerMemberId = data.kind === "expense"
+      ? me.role === "parent" ? data.payerMemberId : row.payer_member_id
+      : null;
     await memberInHome(db, me.household_id, memberId);
+    if (payerMemberId) await memberInHome(db, me.household_id, payerMemberId);
+    if (data.expenseOwnerMemberId) {
+      await memberInHome(db, me.household_id, data.expenseOwnerMemberId);
+      if (me.role !== "parent" && data.expenseOwnerMemberId !== me.id) {
+        throw new Error("هزینهٔ خصوصی را فقط به نام خودتان ثبت کنید");
+      }
+    }
     await assertCategory(db, me.household_id, data.kind, data.category);
     await db`
       update transactions
       set member_id = ${memberId}, kind = ${data.kind}, rials = ${data.rials},
-          category = ${data.category}, note = ${data.note}, gdate = ${data.date}
+          category = ${data.category}, note = ${data.note}, gdate = ${data.date},
+          expense_owner_member_id = ${data.expenseOwnerMemberId}, payer_member_id = ${payerMemberId}
       where id = ${data.id} and household_id = ${me.household_id}
+    `;
+    return snapshot(db, context.userId);
+  });
+
+type RecurringDecisionInput = {
+  signature: string;
+  status: RecurringDecisionStatus;
+  title: string;
+  frequency: RecurringFrequency;
+  expectedRials: number;
+};
+
+function parseRecurringDecision(input: unknown): RecurringDecisionInput {
+  if (!input || typeof input !== "object") throw new Error("ورودی نامعتبر است");
+  const value = input as RecurringDecisionInput;
+  const title = typeof value.title === "string" ? value.title.trim() : "";
+  if (typeof value.signature !== "string" || value.signature.length < 3 || value.signature.length > 500) {
+    throw new Error("هزینهٔ تکرارشونده پیدا نشد");
+  }
+  if (value.status !== "confirmed" && value.status !== "dismissed") throw new Error("وضعیت نامعتبر است");
+  if (value.frequency !== "weekly" && value.frequency !== "monthly") throw new Error("بازه نامعتبر است");
+  if (title.length < 2 || title.length > 80) throw new Error("عنوان هزینه را کوتاه بنویسید");
+  if (!Number.isSafeInteger(value.expectedRials) || value.expectedRials <= 0) throw new Error("مبلغ نامعتبر است");
+  return {
+    signature: value.signature,
+    status: value.status,
+    title,
+    frequency: value.frequency,
+    expectedRials: value.expectedRials,
+  };
+}
+
+export const saveRecurringExpenseDecision = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(parseRecurringDecision)
+  .handler(async ({ context, data }) => {
+    const db = await sql();
+    const me = await mustMe(db, context.userId);
+    assertParent(me);
+    const [existing] = await db<{
+      category: string;
+      owner_member_id: string | null;
+    }>`
+      select category, owner_member_id from recurring_expense_decisions
+      where household_id = ${me.household_id} and signature = ${data.signature}
+      limit 1
+    `;
+    const board = await snapshot(db, context.userId);
+    const candidate = detectRecurringExpenses(board.transactions, board.recurringExpenseDecisions)
+      .find((item) => item.signature === data.signature);
+    if (!existing && !candidate) throw new Error("این هزینه دیگر نامزد تکرارشونده نیست");
+    const category = candidate?.category ?? existing?.category;
+    const ownerMemberId = candidate ? candidate.ownerMemberId : existing?.owner_member_id ?? null;
+    if (!category) throw new Error("دستهٔ هزینه پیدا نشد");
+    if (ownerMemberId) await memberInHome(db, me.household_id, ownerMemberId);
+    await db`
+      insert into recurring_expense_decisions
+        (id, household_id, signature, status, title, frequency, expected_rials, category, owner_member_id)
+      values
+        (${crypto.randomUUID()}, ${me.household_id}, ${data.signature}, ${data.status}, ${data.title},
+         ${data.frequency}, ${data.expectedRials}, ${category}, ${ownerMemberId})
+      on conflict (household_id, signature) do update set
+        status = excluded.status,
+        title = excluded.title,
+        frequency = excluded.frequency,
+        expected_rials = excluded.expected_rials,
+        category = excluded.category,
+        owner_member_id = excluded.owner_member_id,
+        updated_at = now()
     `;
     return snapshot(db, context.userId);
   });
