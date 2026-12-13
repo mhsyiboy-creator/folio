@@ -24,7 +24,7 @@ Server functions derive identity from verified session context and scope househo
 ## Technologies and conventions
 
 - React 19, TypeScript (strict), TanStack Start/Router, Tailwind CSS v4, Vite, and Motion.
-- Motion uses `LazyMotion` with asynchronously loaded DOM animation features; the root `MotionConfig` respects the viewer's reduced-motion preference. `src/components/ui/motion-details.tsx` provides animated, reduced-motion-aware native disclosures for expandable sections.
+- Motion uses `LazyMotion` with asynchronously loaded DOM animation features; the root `MotionConfig` respects the viewer's reduced-motion preference. `src/components/ui/motion-details.tsx` provides keyboard- and programmatically operable native disclosures plus a shared, reduced-motion-aware height-collapse primitive for inline panels.
 - Better Auth provides session handling and OAuth; `pg` connects to Neon, while PGlite provides a process-local preview fallback.
 - PostgreSQL schema changes are ordered SQL files in the top-level `migrations/` directory. Do not edit generated route-tree output by hand.
 - The document shell sets `lang="fa"` and `dir="rtl"` and loads Vazirmatn. User-facing amounts and dates are formatted for Persian users; see [finance domain](docs/finance-domain.md).

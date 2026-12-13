@@ -7,6 +7,8 @@ This log records only changes that can be verified from the current workspace; i
 - Connected the signed-out `/` entry point to the existing responsive `LoginExperience` instead of rendering the standalone `LoginCard` inside the household-width container; `/` and `/login` now share the same login presentation while the signed-in household branch remains unchanged.
 - Prioritized the login card on compact screens, tightened the feature-panel proportions, and made carousel pausing track hover and focus independently while retaining reduced-motion support and keyboard-operable selectors.
 - Verified the production login page at desktop, tablet, and mobile sizes with no horizontal overflow or browser console errors; confirmed feature selection and carousel pause/resume behavior without changing authentication logic.
+- Unified post-login disclosures and inline edit panels on a shared height-collapse animation, and added reduced-motion-aware transitions to transaction/installment sheets. Feedback panels now close with Escape and restore trigger focus; native disclosures retain keyboard and programmatic opening behavior.
+- Re-verified opening, closing, rapid toggling, keyboard/programmatic disclosure changes, Escape/focus restoration, and reduced-motion behavior. Typecheck, all 73 tests, production build, and desktop/tablet/mobile browser checks passed with no console errors or horizontal overflow.
 
 ## 2026-12-11
 

@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { m } from "motion/react";
 import { ChevronDown, RefreshCw } from "lucide-react";
 import { LoginCard } from "@/components/folio/login-card";
-import { MotionDetails } from "@/components/ui/motion-details";
+import { MotionCollapse, MotionDetails } from "@/components/ui/motion-details";
 import {
   addCategory,
   addMember,
@@ -469,15 +469,28 @@ function CategoryRow({
   const [tag, setTag] = useState(category.hashtag);
   const [kind, setKind] = useState(category.kind);
   const [open, setOpen] = useState(false);
+  const editPanelId = `category-edit-${useId()}`;
   return (
     <li className="rounded-md border border-line p-3">
-      <button type="button" className="flex w-full items-center justify-between text-sm" onClick={() => setOpen((value) => !value)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={editPanelId}
+        className="flex w-full items-center justify-between text-sm"
+        onClick={() => setOpen((value) => !value)}
+      >
         <span>{category.label}</span>
-        <span className="text-xs text-faint">#{category.hashtag}</span>
+        <span className="flex items-center gap-2 text-xs text-faint">
+          #{category.hashtag}
+          <ChevronDown
+            aria-hidden="true"
+            className={`h-3.5 w-3.5 transition-transform duration-[240ms] motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+          />
+        </span>
       </button>
-      {open ? (
+      <MotionCollapse open={open} id={editPanelId} className="mt-2">
         <form
-          className="mt-2 space-y-2"
+          className="space-y-2"
           onSubmit={(e) => {
             e.preventDefault();
             void run(
@@ -508,7 +521,7 @@ function CategoryRow({
             ) : null}
           </div>
         </form>
-      ) : null}
+      </MotionCollapse>
     </li>
   );
 }

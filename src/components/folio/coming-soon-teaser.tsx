@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, Clock3, LockKeyhole, ThumbsUp, Trash2 } from "lucide-react";
+import { MotionCollapse } from "@/components/ui/motion-details";
 import {
   clearComingSoonCountdown,
   loadComingSoonTeaser,
@@ -168,11 +169,9 @@ export function ComingSoonTeaser({ canVote }: { canVote: boolean }) {
       <div className="relative">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
-            {expanded ? (
-              <p className="text-[11px] font-semibold tracking-[0.12em] text-income">
-                COMING SOON <span className="px-1 text-income/50">·</span> به‌زودی
-              </p>
-            ) : null}
+            <p className="text-[11px] font-semibold tracking-[0.12em] text-income">
+              COMING SOON <span className="px-1 text-income/50">·</span> به‌زودی
+            </p>
             <h2
               id="coming-soon-title"
               className="break-words font-display text-base font-semibold leading-6 text-fg sm:text-lg"
@@ -199,23 +198,18 @@ export function ComingSoonTeaser({ canVote }: { canVote: boolean }) {
             >
               <span>{expanded ? "بستن" : "جزئیات"}</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
+                className={`h-3.5 w-3.5 transition-transform duration-[240ms] motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
                 aria-hidden="true"
               />
             </button>
           </div>
         </div>
 
-        <div
+        <MotionCollapse
+          open={expanded}
           id="coming-soon-details"
-          aria-hidden={!expanded}
-          inert={!expanded}
-          className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-            expanded ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"
-          }`}
         >
-          <div className="min-h-0 overflow-hidden">
-            <div className="border-t border-white/8 pt-4">
+          <div className="border-t border-white/8 pt-4">
               <div className="relative mt-1 h-32 overflow-hidden rounded-2xl border border-white/10 bg-bg/45 shadow-inner">
                 <div aria-hidden="true" className="absolute inset-0 p-3 blur-[2px]">
                   <div className="flex h-full gap-3">
@@ -367,8 +361,7 @@ export function ComingSoonTeaser({ canVote }: { canVote: boolean }) {
                 </p>
               ) : null}
             </div>
-          </div>
-        </div>
+        </MotionCollapse>
       </div>
     </section>
   );

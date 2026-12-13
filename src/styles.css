@@ -123,7 +123,7 @@
   }
 
   details.fold .fold-chev {
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   details.fold[data-expanded="true"] > summary .fold-chev,
@@ -180,22 +180,22 @@
 @keyframes folio-panel-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    scale: 0.96;
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    scale: 1;
   }
 }
 
 @keyframes folio-panel-out {
   from {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    scale: 1;
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.98);
+    scale: 0.98;
   }
 }
 
@@ -204,19 +204,19 @@
 }
 
 .modal-overlay[data-state="open"] {
-  animation: folio-overlay-in 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: folio-overlay-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .modal-overlay[data-state="closed"] {
-  animation: folio-overlay-out 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: folio-overlay-out 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .modal-panel[data-state="open"] {
-  animation: folio-panel-in 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: folio-panel-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .modal-panel[data-state="closed"] {
-  animation: folio-panel-out 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: folio-panel-out 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -227,7 +227,8 @@
   .meter-fill,
   .num-in,
   .modal-overlay,
-  .modal-panel {
+  .modal-panel,
+  .fold-chev {
     animation: none;
     transition: none;
   }
@@ -297,7 +298,8 @@
   gap: 0.75rem;
   width: min(calc(100vw - 2rem), 30rem);
   margin-inline: auto;
-  border: 1px solid color-mix(in oklab, var(--color-income) 35%, var(--color-line));
+  border: 1px solid
+    color-mix(in oklab, var(--color-income) 35%, var(--color-line));
   border-radius: 1.25rem;
   background: color-mix(in oklab, var(--color-surface) 88%, transparent);
   padding: 2.85rem 0.75rem 0.75rem;

@@ -17,6 +17,48 @@ type MotionDetailsProps = Omit<
   summaryClassName?: string;
 };
 
+type MotionCollapseProps = {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+  onCloseComplete?: () => void;
+  open: boolean;
+};
+
+export function MotionCollapse({
+  children,
+  className,
+  id,
+  onCloseComplete,
+  open,
+}: MotionCollapseProps) {
+  const reducedMotion = useReducedMotion();
+
+  return (
+    <m.div
+      id={id}
+      initial={false}
+      animate={
+        open
+          ? { height: "auto" }
+          : { height: 0 }
+      }
+      transition={{
+        duration: reducedMotion ? 0 : 0.24,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      onAnimationComplete={() => {
+        if (!open) onCloseComplete?.();
+      }}
+      aria-hidden={!open}
+      inert={!open}
+      className={`overflow-hidden ${className ?? ""}`}
+    >
+      {children}
+    </m.div>
+  );
+}
+
 export function MotionDetails({
   children,
   className,
@@ -28,7 +70,9 @@ export function MotionDetails({
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const [expanded, setExpanded] = useState(defaultOpen);
   const [keepOpen, setKeepOpen] = useState(defaultOpen);
-  const reducedMotion = useReducedMotion();
+  const desiredOpen = expanded || keepOpen;
+  const desiredOpenRef = useRef(desiredOpen);
+  desiredOpenRef.current = desiredOpen;
 
   function toggle() {
     if (expanded) {
@@ -42,7 +86,7 @@ export function MotionDetails({
 
   function syncOpenState() {
     const next = detailsRef.current?.open ?? false;
-    if (next === expanded) return;
+    if (next === desiredOpenRef.current) return;
     setExpanded(next);
     setKeepOpen(!next);
   }
@@ -56,7 +100,7 @@ export function MotionDetails({
     <details
       {...props}
       ref={detailsRef}
-      open={expanded || keepOpen}
+      open={desiredOpen}
       onToggle={syncOpenState}
       data-expanded={expanded}
       className={className}
@@ -68,36 +112,12 @@ export function MotionDetails({
       >
         {summary}
       </summary>
-      <m.div
-        initial={
-          defaultOpen
-            ? false
-            : reducedMotion
-              ? { opacity: 0 }
-              : { height: 0, opacity: 0, y: -4 }
-        }
-        animate={
-          expanded
-            ? reducedMotion
-              ? { opacity: 1 }
-              : { height: "auto", opacity: 1, y: 0 }
-            : reducedMotion
-              ? { opacity: 0 }
-              : { height: 0, opacity: 0, y: -4 }
-        }
-        onAnimationComplete={() => {
-          if (!expanded) setKeepOpen(false);
-        }}
-        transition={{
-          duration: reducedMotion ? 0.12 : 0.26,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        aria-hidden={!expanded}
-        inert={!expanded}
-        className="overflow-hidden"
+      <MotionCollapse
+        open={expanded}
+        onCloseComplete={() => setKeepOpen(false)}
       >
         {children}
-      </m.div>
+      </MotionCollapse>
     </details>
   );
 }

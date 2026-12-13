@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { useId, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Pencil, X } from "lucide-react";
 import { saveRecurringExpenseDecision } from "@/lib/budget/server";
+import { MotionCollapse } from "@/components/ui/motion-details";
 import {
   buildMonthlyFinancialReport,
   compareMonthlyExpenses,
@@ -50,13 +50,13 @@ function RecurringCard({
   canManage: boolean;
 }) {
   const existing = item.decision;
+  const editPanelId = `recurring-edit-${useId()}`;
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(existing?.title ?? item.title);
   const [amount, setAmount] = useState(String(existing?.expectedRials ?? item.estimatedRials));
   const [frequency, setFrequency] = useState<RecurringFrequency>(existing?.frequency ?? item.frequency);
   const [formError, setFormError] = useState("");
   const confirmed = existing?.status === "confirmed";
-  const reducedMotion = useReducedMotion();
 
   async function save(status: "confirmed" | "dismissed") {
     const expectedRials = parseRials(amount);
@@ -102,21 +102,17 @@ function RecurringCard({
           </p>
         </div>
         {canManage ? (
-          <button type="button" className="press grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line" aria-label="ویرایش هزینهٔ تکرارشونده" onClick={() => setEditing((value) => !value)}>
+          <button type="button" className="press grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line" aria-label="ویرایش هزینهٔ تکرارشونده" aria-expanded={editing} aria-controls={editPanelId} onClick={() => setEditing((value) => !value)}>
             <Pencil className="h-4 w-4" />
           </button>
         ) : null}
       </div>
-      <AnimatePresence mode="wait" initial={false}>
-      {editing && canManage ? (
-        <m.div
-          key="edit"
-          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0, y: -4 }}
-          animate={reducedMotion ? { opacity: 1 } : { opacity: 1, height: "auto", y: 0 }}
-          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0, y: -4 }}
-          transition={{ duration: reducedMotion ? 0.12 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-3 space-y-2 overflow-hidden border-t border-line pt-3"
-        >
+      <MotionCollapse
+        open={editing && canManage}
+        id={editPanelId}
+        className="mt-3"
+      >
+        <div className="space-y-2 border-t border-line pt-3">
           <label className="block text-xs text-muted">
             عنوان
             <input className="field mt-1" value={title} maxLength={80} onChange={(event) => setTitle(event.target.value)} />
@@ -143,16 +139,10 @@ function RecurringCard({
               <X className="h-3.5 w-3.5" /> رد کردن
             </button>
           </div>
-        </m.div>
-      ) : canManage ? (
-        <m.div
-          key="actions"
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.18 }}
-          className="mt-2 flex flex-wrap gap-2"
-        >
+        </div>
+      </MotionCollapse>
+      <MotionCollapse open={canManage && !editing} className="mt-2">
+        <div className="flex flex-wrap gap-2">
           {!confirmed ? (
             <button type="button" disabled={busy} className="press h-9 rounded-lg bg-accent px-3 text-xs font-medium text-accent-fg disabled:opacity-50" onClick={() => void save("confirmed")}>
               تأیید
@@ -171,9 +161,8 @@ function RecurringCard({
               تأیید دوباره
             </button>
           )}
-        </m.div>
-      ) : null}
-      </AnimatePresence>
+        </div>
+      </MotionCollapse>
     </li>
   );
 }

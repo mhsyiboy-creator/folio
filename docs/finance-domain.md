@@ -4,7 +4,7 @@
 
 Folio presents a shared household budget in Persian and RTL layout. Routes are declared under `src/routes/`:
 
-- `/` renders `FolioScreen`. After auth state resolves, it renders `HouseholdApp` for a signed-in user or `LoginCard` otherwise.
+- `/` renders `FolioScreen`. After auth state resolves, it renders `HouseholdApp` for a signed-in user or the shared `LoginExperience` otherwise. `/login` uses the same signed-out presentation.
 - `/panel` renders member/household configuration and admin actions through `PanelRoute`.
 - `/signup` redirects to `/login`; it is not a separate sign-up screen.
 

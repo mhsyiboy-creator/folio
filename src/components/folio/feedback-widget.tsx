@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { MessageSquareText, Send, X } from "lucide-react";
 import { submitFeedback } from "@/lib/budget/server";
+import { MotionCollapse } from "@/components/ui/motion-details";
 
 function messageOf(error: unknown) {
   return error instanceof Error && error.message
@@ -14,6 +15,12 @@ export function FeedbackWidget() {
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  function closePanel() {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,7 +32,7 @@ export function FeedbackWidget() {
     try {
       await submitFeedback({ data: { message: trimmed } });
       setMessage("");
-      setOpen(false);
+      closePanel();
       toast.success("ممنون از بازخوردتان", {
         description: "ایده شما برای بهتر شدن فولیو ثبت شد.",
       });
@@ -37,8 +44,13 @@ export function FeedbackWidget() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-40">
-      {open ? (
+    <div
+      className="fixed bottom-4 right-4 z-40"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) closePanel();
+      }}
+    >
+      <MotionCollapse open={open} id="feedback-panel">
         <section
           aria-labelledby="feedback-title"
           className="mb-3 w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-4 shadow-2xl"
@@ -54,14 +66,17 @@ export function FeedbackWidget() {
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={closePanel}
               aria-label="بستن فرم بازخورد"
               className="press grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line text-muted hover:text-fg"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
-          <form onSubmit={(event) => void handleSubmit(event)} className="mt-3 space-y-2.5">
+          <form
+            onSubmit={(event) => void handleSubmit(event)}
+            className="mt-3 space-y-2.5"
+          >
             <textarea
               className="field h-28 resize-y py-2"
               value={message}
@@ -91,10 +106,12 @@ export function FeedbackWidget() {
             ) : null}
           </form>
         </section>
-      ) : null}
+      </MotionCollapse>
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={open}
+        aria-controls="feedback-panel"
         onClick={() => {
           setOpen((current) => !current);
           setError("");

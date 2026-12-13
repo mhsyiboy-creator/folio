@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AnimatePresence, m } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -1567,6 +1567,7 @@ function TxRow({
           <p className="pb-3 text-xs text-faint">فقط سرپرست یا صاحب تراکنش می‌تواند آن را عوض کند.</p>
         )}
       </MotionDetails>
+      <AnimatePresence initial={false}>
       {editing ? (
         <Sheet title="ویرایش تراکنش" onClose={() => setEditing(false)}>
           <TxForm
@@ -1582,6 +1583,7 @@ function TxRow({
           />
         </Sheet>
       ) : null}
+      </AnimatePresence>
     </li>
   );
 }
@@ -1818,6 +1820,7 @@ function InstallmentRow({
           ) : null}
         </div>
       </MotionDetails>
+      <AnimatePresence initial={false}>
       {editing ? (
         <Sheet title="ویرایش قسط" onClose={() => setEditing(false)}>
           <InstForm
@@ -1833,15 +1836,31 @@ function InstallmentRow({
           />
         </Sheet>
       ) : null}
+      </AnimatePresence>
     </li>
   );
 }
 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const reducedMotion = useReducedMotion();
+  const duration = reducedMotion ? 0 : 0.24;
+
   return (
-    <div className="fixed inset-0 z-40">
+    <m.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-40"
+    >
       <button type="button" className="absolute inset-0 bg-black/55" aria-label="بستن" onClick={onClose} />
-      <div className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-auto rounded-t-3xl border border-line bg-surface px-4 pt-4 pb-6 shadow-panel">
+      <m.div
+        initial={{ y: reducedMotion ? 0 : 16 }}
+        animate={{ y: 0 }}
+        exit={{ y: reducedMotion ? 0 : 16 }}
+        transition={{ duration, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-3xl border border-line bg-surface px-4 pt-4 pb-6 shadow-panel"
+      >
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-medium">{title}</h2>
           <button type="button" className="text-sm text-muted" onClick={onClose}>
@@ -1849,7 +1868,7 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
           </button>
         </div>
         {children}
-      </div>
-    </div>
+      </m.div>
+    </m.div>
   );
 }
