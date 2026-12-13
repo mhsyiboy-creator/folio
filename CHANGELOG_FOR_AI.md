@@ -2,6 +2,12 @@
 
 This log records only changes that can be verified from the current workspace; it does not claim to be a complete application history.
 
+## 2026-12-13
+
+- Connected the signed-out `/` entry point to the existing responsive `LoginExperience` instead of rendering the standalone `LoginCard` inside the household-width container; `/` and `/login` now share the same login presentation while the signed-in household branch remains unchanged.
+- Prioritized the login card on compact screens, tightened the feature-panel proportions, and made carousel pausing track hover and focus independently while retaining reduced-motion support and keyboard-operable selectors.
+- Verified the production login page at desktop, tablet, and mobile sizes with no horizontal overflow or browser console errors; confirmed feature selection and carousel pause/resume behavior without changing authentication logic.
+
 ## 2026-12-11
 
 - Added Motion with deferred animation features and reduced-motion support for login presentation, dashboard state and amount transitions, checklist changes, and recurring-expense editing.

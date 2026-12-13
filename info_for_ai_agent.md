@@ -6,9 +6,10 @@ Folio is a Persian, right-to-left household finance and planning web app. Its ma
 
 ```text
 TanStack file routes
-  ├─ /                  → FolioScreen → HouseholdApp (including monthly expense insights)
+  ├─ /                  → FolioScreen → LoginExperience (signed out) | HouseholdApp (signed in)
   ├─ /panel             → PanelRoute (member, household, category, approval settings)
-  ├─ /login, /signup    → sign-in UI; signup currently redirects to /login
+  ├─ /login             → shared LoginExperience; signed-in users return to /
+  ├─ /signup            → redirects to /login
   └─ /api/auth/$        → Better Auth handlers
 
 React UI → authenticated TanStack server functions → shared SQL interface
@@ -54,7 +55,7 @@ Generated/dependency output such as `node_modules/`, `.tanstack/`, `.vercel/`, a
 
 ## Important relationships
 
-1. `/` resolves the current auth state, then renders a login card or `HouseholdApp`. The board obtains a server-built `Board` snapshot from `loadBoard`; mutations return a refreshed snapshot.
+1. `/` resolves the current auth state, then renders the shared `LoginExperience` or `HouseholdApp`. `/login` renders the same experience for signed-out visitors. The board obtains a server-built `Board` snapshot from `loadBoard`; mutations return a refreshed snapshot.
 2. `budget/server.ts` is the authorization and persistence boundary for household data. Its validators, role checks, visibility rules, and household predicates matter as much as the database constraints.
 3. `budget/model.ts` supplies shared types and pure finance/Jalali/search calculations. `budget/access.ts` contains checklist and allowance request predicates used by server and UI code.
 4. `db.ts` normalizes driver results so preview PGlite and deployed Neon return JSON-safe data with compatible date/number shapes.

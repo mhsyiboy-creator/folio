@@ -9,6 +9,8 @@ There are two sign-in transport paths:
 1. **Ordinary/deployed page:** Better Auth session cookies are sent to the same app origin. OAuth may use configured native Google credentials or the Grok broker providers, depending on environment/configuration.
 2. **Embedded live preview:** third-party iframe cookie partitioning makes the cookie unavailable to the guest frame. `signIn()` opens `/auth/popup` synchronously from the user gesture; Vite's `authPopupPlugin` handles that request before TanStack's SPA fallback. The completion page returns a bearer token to the opener, which stores it in `sessionStorage`. The client attaches it to auth calls and `authMiddleware` forwards it to server functions.
 
+The signed-out `/` screen and `/login` route share `LoginExperience`; the primary route still waits for the current session before choosing between that presentation and the household board. Provider buttons continue through the existing `SignInButtons` and `signIn()` flow, so presentation changes do not alter authentication transport or session behavior.
+
 `authMiddleware` is the server-function identity boundary:
 
 - Its server hook performs same-site/request isolation checks and calls `requireUserId()`.
