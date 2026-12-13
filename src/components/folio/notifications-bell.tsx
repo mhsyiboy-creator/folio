@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Bell, BellRing, CheckCheck, Info, Sparkles, TriangleAlert, X } from "lucide-react";
+import { Bell, BellRing, CheckCheck, ChevronDown, Info, Sparkles, TriangleAlert, X } from "lucide-react";
+import { MotionDetails } from "@/components/ui/motion-details";
 import {
   clearActivityNotifications,
   dispatchBrowserNotification,
@@ -257,13 +258,19 @@ export function NotificationsBell({
                 );
               })
             )}
-            <details className="mt-4 rounded-xl border border-line bg-bg/40">
-              <summary className="cursor-pointer px-3 py-3 text-sm font-medium text-fg">
-                آرشیو اعلانات
-                <span className="mr-2 text-xs text-faint">
-                  {formatPlain(archivedNotifications.length)}
-                </span>
-              </summary>
+            <MotionDetails
+              className="fold mt-4 rounded-xl border border-line bg-bg/40"
+              summaryClassName="flex cursor-pointer items-center justify-between gap-3 px-3 py-3 text-sm font-medium text-fg"
+              summary={
+                <>
+                  <span>
+                    آرشیو اعلانات
+                    <span className="mr-2 text-xs text-faint">{formatPlain(archivedNotifications.length)}</span>
+                  </span>
+                  <ChevronDown className="fold-chev h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
+                </>
+              }
+            >
               <div className="space-y-2 border-t border-line p-3">
                 {archivedNotifications.length === 0 ? (
                   <p className="py-3 text-center text-xs text-faint">
@@ -281,7 +288,7 @@ export function NotificationsBell({
                   ))
                 )}
               </div>
-            </details>
+            </MotionDetails>
           </div>
 
           {allNotifications.length > 0 && (

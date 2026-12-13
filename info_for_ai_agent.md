@@ -23,7 +23,7 @@ Server functions derive identity from verified session context and scope househo
 ## Technologies and conventions
 
 - React 19, TypeScript (strict), TanStack Start/Router, Tailwind CSS v4, Vite, and Motion.
-- Motion uses `LazyMotion` with asynchronously loaded DOM animation features; the root `MotionConfig` respects the viewer's reduced-motion preference.
+- Motion uses `LazyMotion` with asynchronously loaded DOM animation features; the root `MotionConfig` respects the viewer's reduced-motion preference. `src/components/ui/motion-details.tsx` provides animated, reduced-motion-aware native disclosures for expandable sections.
 - Better Auth provides session handling and OAuth; `pg` connects to Neon, while PGlite provides a process-local preview fallback.
 - PostgreSQL schema changes are ordered SQL files in the top-level `migrations/` directory. Do not edit generated route-tree output by hand.
 - The document shell sets `lang="fa"` and `dir="rtl"` and loads Vazirmatn. User-facing amounts and dates are formatted for Persian users; see [finance domain](docs/finance-domain.md).
@@ -36,7 +36,7 @@ Server functions derive identity from verified session context and scope househo
 | --- | --- |
 | `src/routes/` | File routes, root document shell, login, household panel, and auth API route |
 | `src/components/folio/` | Main household board and finance, monthly insights, allowance, checklist, notification, feedback, and panel UI |
-| `src/components/ui/` | Reusable UI primitives |
+| `src/components/ui/` | Reusable UI primitives, including animated native disclosures |
 | `src/lib/budget/` | Finance types, Jalali date and amount helpers, pure financial analysis, access rules, and server operations |
 | `src/lib/auth/` | Better Auth client/server, verified identity middleware, preview OAuth, and gate identity |
 | `src/lib/app-data/` | Server-side Grok connector calls and connector readiness/error helpers |

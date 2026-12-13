@@ -108,13 +108,13 @@ export function LoginExperience() {
           >
             <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-l from-transparent via-income/40 to-transparent" aria-hidden="true" />
             <div className="relative min-h-[24rem]">
-              <AnimatePresence mode="wait" initial={false}>
+              <AnimatePresence mode="sync" initial={false}>
                 <m.div
                   key={feature.id}
                   initial={{ opacity: 0, y: reducedMotion ? 0 : 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: reducedMotion ? 0 : -14 }}
-                  transition={{ duration: reducedMotion ? 0 : 0.36, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute inset-0 flex flex-col"
                 >
                   <div className="flex items-center justify-between gap-3">

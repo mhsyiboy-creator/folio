@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { m } from "motion/react";
-import { RefreshCw } from "lucide-react";
+import { ChevronDown, RefreshCw } from "lucide-react";
 import { LoginCard } from "@/components/folio/login-card";
+import { MotionDetails } from "@/components/ui/motion-details";
 import {
   addCategory,
   addMember,
@@ -628,8 +629,16 @@ function AdminApprovals({
       )}
 
       {reviewed.length > 0 ? (
-        <details className="fold mt-3">
-          <summary className="cursor-pointer text-xs text-faint">سوابق بررسی‌شده اخیر</summary>
+        <MotionDetails
+          className="fold mt-3"
+          summaryClassName="flex cursor-pointer items-center justify-between gap-2 py-2 text-xs text-faint"
+          summary={
+            <>
+              سوابق بررسی‌شده اخیر
+              <ChevronDown className="fold-chev h-4 w-4 shrink-0" aria-hidden="true" />
+            </>
+          }
+        >
           <ul className="mt-2 space-y-2">
             {reviewed.map((req) => (
               <li key={req.id} className="flex items-center justify-between gap-2 rounded-md border border-line/60 px-3 py-2 text-xs">
@@ -640,7 +649,7 @@ function AdminApprovals({
               </li>
             ))}
           </ul>
-        </details>
+        </MotionDetails>
       ) : null}
     </section>
   );

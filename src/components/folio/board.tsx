@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { CategoryIcon } from "@/components/folio/icons";
+import { MotionDetails } from "@/components/ui/motion-details";
 import { AnimatedNumber } from "@/components/folio/animated-number";
 import { BetaBadge } from "@/components/folio/beta-badge";
 import { ComingSoonTeaser } from "@/components/folio/coming-soon-teaser";
@@ -99,21 +100,24 @@ function Fold({
   open?: boolean;
   id?: string;
 }) {
-  const ref = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    if (open && ref.current) ref.current.open = true;
-  }, [open]);
   return (
-    <details ref={ref} id={id} className="fold mt-3 rounded-card border border-line bg-surface shadow-panel">
-      <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3.5">
-        <span className="min-w-0">
-          <span className="block font-medium">{title}</span>
-          {hint ? <span className="mt-0.5 block truncate text-xs text-faint">{hint}</span> : null}
-        </span>
-        <ChevronDown className="fold-chev h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
-      </summary>
+    <MotionDetails
+      id={id}
+      defaultOpen={open}
+      className="fold mt-3 rounded-card border border-line bg-surface shadow-panel"
+      summaryClassName="flex cursor-pointer items-center justify-between gap-3 px-4 py-3.5"
+      summary={
+        <>
+          <span className="min-w-0">
+            <span className="block font-medium">{title}</span>
+            {hint ? <span className="mt-0.5 block truncate text-xs text-faint">{hint}</span> : null}
+          </span>
+          <ChevronDown className="fold-chev h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
+        </>
+      }
+    >
       <div className="border-t border-line px-4 py-4">{children}</div>
-    </details>
+    </MotionDetails>
   );
 }
 
@@ -1206,8 +1210,16 @@ function Ledger({
           busy={busy}
           run={run}
         />
-        <details className="fold mt-4">
-          <summary className="cursor-pointer text-sm font-medium text-muted">قسط تازه</summary>
+        <MotionDetails
+          className="fold mt-4"
+          summaryClassName="flex cursor-pointer items-center justify-between gap-2 py-2 text-sm font-medium text-muted"
+          summary={
+            <>
+              قسط تازه
+              <ChevronDown className="fold-chev h-4 w-4 shrink-0" aria-hidden="true" />
+            </>
+          }
+        >
           <div className="pt-3">
             <InstForm
               board={board}
@@ -1216,7 +1228,7 @@ function Ledger({
               onSubmit={(input) => run(() => addInstallment({ data: input }), "قسط اضافه شد")}
             />
           </div>
-        </details>
+        </MotionDetails>
       </Fold>
 
       <Fold id="tag-pocket" title="پول تو جیبی" hint="#پول-تو-جیبی">
@@ -1502,29 +1514,35 @@ function TxRow({
   const editable = canEdit(board, tx.memberId);
   return (
     <li className="border-b border-line last:border-b-0">
-      <details className="fold">
-        <summary className="flex cursor-pointer items-center justify-between gap-3 py-3">
-          <span className="min-w-0">
-            <span className="flex items-center gap-2">
-              <CategoryIcon id={tx.category} className="h-4 w-4 shrink-0 text-muted" />
-              <span className="truncate font-medium">{categoryLabel(tx.category, board.categories)}</span>
+      <MotionDetails
+        className="fold"
+        summaryClassName="flex cursor-pointer items-center justify-between gap-3 py-3"
+        summary={
+          <>
+            <span className="min-w-0">
+              <span className="flex items-center gap-2">
+                <CategoryIcon id={tx.category} className="h-4 w-4 shrink-0 text-muted" />
+                <span className="truncate font-medium">{categoryLabel(tx.category, board.categories)}</span>
+              </span>
+              <span className="mt-0.5 block truncate text-xs text-faint">
+                {tx.kind === "expense"
+                  ? `${tx.payerMemberId ? `پرداخت توسط ${memberTitle(board, tx.payerMemberId)}` : "پرداخت‌کننده ثبت نشده"} · ${
+                      tx.expenseOwnerMemberId
+                        ? `خصوصیِ ${memberTitle(board, tx.expenseOwnerMemberId)}`
+                        : "مشترک"
+                    }`
+                  : memberTitle(board, tx.memberId)} · {formatJalaliDay(tx.date)}
+                {tx.note ? ` · ${tx.note}` : ""}
+              </span>
             </span>
-            <span className="mt-0.5 block truncate text-xs text-faint">
-              {tx.kind === "expense"
-                ? `${tx.payerMemberId ? `پرداخت توسط ${memberTitle(board, tx.payerMemberId)}` : "پرداخت‌کننده ثبت نشده"} · ${
-                    tx.expenseOwnerMemberId
-                      ? `خصوصیِ ${memberTitle(board, tx.expenseOwnerMemberId)}`
-                      : "مشترک"
-                  }`
-                : memberTitle(board, tx.memberId)} · {formatJalaliDay(tx.date)}
-              {tx.note ? ` · ${tx.note}` : ""}
+            <span className={`shrink-0 text-sm tabular-nums ${tx.kind === "expense" ? "text-expense" : "text-income"}`}>
+              {tx.kind === "expense" ? "−" : "+"}
+              {formatNumber(tx.rials)}
             </span>
-          </span>
-          <span className={`shrink-0 text-sm tabular-nums ${tx.kind === "expense" ? "text-expense" : "text-income"}`}>
-            {tx.kind === "expense" ? "−" : "+"}
-            {formatNumber(tx.rials)}
-          </span>
-        </summary>
+            <ChevronDown className="fold-chev h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
+          </>
+        }
+      >
         {editable ? (
           <div className="flex gap-2 pb-3">
             <button type="button" className="press h-10 rounded-md border border-line px-3 text-sm" onClick={() => setEditing(true)}>
@@ -1548,7 +1566,7 @@ function TxRow({
         ) : (
           <p className="pb-3 text-xs text-faint">فقط سرپرست یا صاحب تراکنش می‌تواند آن را عوض کند.</p>
         )}
-      </details>
+      </MotionDetails>
       {editing ? (
         <Sheet title="ویرایش تراکنش" onClose={() => setEditing(false)}>
           <TxForm
@@ -1741,18 +1759,24 @@ function InstallmentRow({
 
   return (
     <li className="rounded-md border border-line px-3 py-3">
-      <details className="fold">
-        <summary className="flex cursor-pointer items-start justify-between gap-3">
-          <span className="min-w-0">
-            <span className="block truncate font-medium">{inst.title}</span>
-            <span className="mt-0.5 block text-xs text-faint">
-              {memberTitle(board, inst.memberId)} · {slotLabel(state)}
-              {inst.visibility === "public" ? " · عمومی" : inst.visibility === "private" ? " · خصوصی" : " · بین والدین"}
-              {behind > 1 ? ` · ${formatPlain(behind)} قسط عقب` : ""}
+      <MotionDetails
+        className="fold"
+        summaryClassName="flex cursor-pointer items-start justify-between gap-3"
+        summary={
+          <>
+            <span className="min-w-0">
+              <span className="block truncate font-medium">{inst.title}</span>
+              <span className="mt-0.5 block text-xs text-faint">
+                {memberTitle(board, inst.memberId)} · {slotLabel(state)}
+                {inst.visibility === "public" ? " · عمومی" : inst.visibility === "private" ? " · خصوصی" : " · بین والدین"}
+                {behind > 1 ? ` · ${formatPlain(behind)} قسط عقب` : ""}
+              </span>
             </span>
-          </span>
-          <span className={`shrink-0 text-sm tabular-nums ${tone}`}>{formatNumber(inst.monthlyRials)}</span>
-        </summary>
+            <span className={`shrink-0 text-sm tabular-nums ${tone}`}>{formatNumber(inst.monthlyRials)}</span>
+            <ChevronDown className="fold-chev mt-1 h-4 w-4 shrink-0 text-faint" aria-hidden="true" />
+          </>
+        }
+      >
         <div className="mt-3">
           <div className="h-1.5 overflow-hidden rounded-full bg-track">
             <div className="meter-fill h-full rounded-full bg-income" style={{ width: `${pct * 100}%` }} />
@@ -1793,7 +1817,7 @@ function InstallmentRow({
             </div>
           ) : null}
         </div>
-      </details>
+      </MotionDetails>
       {editing ? (
         <Sheet title="ویرایش قسط" onClose={() => setEditing(false)}>
           <InstForm

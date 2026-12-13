@@ -126,8 +126,8 @@
     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  details.fold[open] > summary .fold-chev,
-  details.fold[open] > summary > .fold-chev {
+  details.fold[data-expanded="true"] > summary .fold-chev,
+  details.fold[data-expanded="true"] > summary > .fold-chev {
     transform: rotate(180deg);
   }
 }

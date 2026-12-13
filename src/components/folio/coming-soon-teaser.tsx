@@ -199,7 +199,7 @@ export function ComingSoonTeaser({ canVote }: { canVote: boolean }) {
             >
               <span>{expanded ? "بستن" : "جزئیات"}</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-300 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
+                className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
                 aria-hidden="true"
               />
             </button>
@@ -210,7 +210,7 @@ export function ComingSoonTeaser({ canVote }: { canVote: boolean }) {
           id="coming-soon-details"
           aria-hidden={!expanded}
           inert={!expanded}
-          className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+          className={`grid overflow-hidden transition-[grid-template-rows,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             expanded ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"
           }`}
         >
