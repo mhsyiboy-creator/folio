@@ -2,6 +2,10 @@
 
 This log records only changes that can be verified from the current workspace; it does not claim to be a complete application history.
 
+## 2026-12-14
+
+- Added a live Tehran clock to the signed-in household header, with Persian-calendar date/time, a one-time TimeAPI synchronization and silent browser-clock fallback, plus blur/fade digit and word transitions.
+
 ## 2026-12-13
 
 - Connected the signed-out `/` entry point to the existing responsive `LoginExperience` instead of rendering the standalone `LoginCard` inside the household-width container; `/` and `/login` now share the same login presentation while the signed-in household branch remains unchanged.

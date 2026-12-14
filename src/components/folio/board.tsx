@@ -25,6 +25,7 @@ import { chartFill } from "@/components/folio/chart-colors";
 import { FeedbackWidget } from "@/components/folio/feedback-widget";
 import { ExpenseInsights } from "@/components/folio/expense-insights";
 import { NotificationsBell } from "@/components/folio/notifications-bell";
+import { TehranClock } from "@/components/folio/tehran-clock";
 import { PocketSection } from "@/components/folio/pocket";
 import { SearchPanel } from "@/components/folio/search-panel";
 import { SpendPie } from "@/components/folio/spend-pie";
@@ -766,7 +767,10 @@ function Ledger({
             </Link>
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="text-center">
+          <TehranClock />
+        </div>
+        <div className="mt-2 flex items-center justify-between gap-2">
           <button
             type="button"
             className="press grid h-11 w-11 place-items-center rounded-md border border-line"

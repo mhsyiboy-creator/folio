@@ -8,7 +8,7 @@ Folio presents a shared household budget in Persian and RTL layout. Routes are d
 - `/panel` renders member/household configuration and admin actions through `PanelRoute`.
 - `/signup` redirects to `/login`; it is not a separate sign-up screen.
 
-`HouseholdApp` composes the finance board, search, charts, monthly expense insights, installments, allowances, checklist, notifications, and coming-soon teaser. `PanelRoute` manages members, categories, invite/join behavior, profile and approval actions, household goal/name, and admin feedback.
+`HouseholdApp` composes the finance board, search, charts, monthly expense insights, installments, allowances, checklist, notifications, and coming-soon teaser. `PanelRoute` manages members, categories, invite/join behavior, profile and approval actions, household goal/name, and admin feedback. The household header includes a live Tehran clock with Persian-calendar date and time; it synchronizes once with TimeAPI when available, then ticks locally, falling back silently to the browser clock.
 
 ## Domain model and schema
 
