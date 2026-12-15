@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import type { Sql } from "@/lib/db";
 import { formatFeedbackTimestamp } from "@/lib/budget/feedback-time";
+import { gregorianIso } from "@/lib/budget/jalali";
 import { detectRecurringExpenses } from "@/lib/budget/insights";
 import {
   canAssignChecklistTask,
@@ -62,6 +63,31 @@ function asDate(v: unknown) {
     return `${y}-${m}-${d}`;
   }
   return String(v).slice(0, 10);
+}
+
+async function syncAllowancePaymentTransaction(
+  db: Sql,
+  input: { allowanceId: string; childId: string; householdId: string; jy: number; jm: number; rials: number; note: string; payerTitle: string },
+) {
+  const id = `pocketpay:${input.allowanceId}:${input.jy}:${input.jm}`;
+  const note = [`واریز پول توجیبی از ${input.payerTitle}`, input.note].filter(Boolean).join(" · ").slice(0, 140);
+  await db`
+    insert into transactions
+      (id, household_id, member_id, kind, rials, category, note, gdate, expense_owner_member_id)
+    values
+      (${id}, ${input.householdId}, ${input.childId}, 'income', ${input.rials}, 'gift', ${note}, ${gregorianIso(input.jy, input.jm, 1)}, ${input.childId})
+    on conflict (id) do update set
+      household_id = excluded.household_id,
+      member_id = excluded.member_id,
+      kind = excluded.kind,
+      rials = excluded.rials,
+      category = excluded.category,
+      note = excluded.note,
+      gdate = excluded.gdate,
+      expense_owner_member_id = excluded.expense_owner_member_id
+    where transactions.id = ${id}
+      and transactions.note like 'واریز پول توجیبی از %'
+  `;
 }
 
 function inviteCode() {
@@ -1257,6 +1283,16 @@ export const reviewApprovalRequest = createServerFn({ method: "POST" })
           on conflict (allowance_id, jy, jm) do update
             set rials = excluded.rials, note = excluded.note
         `;
+        await syncAllowancePaymentTransaction(db, {
+          allowanceId,
+          childId: req.requester_member_id,
+          householdId: me.household_id,
+          jy,
+          jm,
+          rials,
+          note,
+          payerTitle: me.title,
+        });
       }
       await db`
         update approval_requests
@@ -1392,8 +1428,8 @@ export const saveAllowancePayment = createServerFn({ method: "POST" })
     const db = await sql();
     const me = await mustMe(db, context.userId);
     assertParent(me);
-    const rows = await db<{ id: string }>`
-      select id from allowances where id = ${data.allowanceId} and household_id = ${me.household_id} limit 1
+    const rows = await db<{ id: string; child_id: string }>`
+      select id, child_id from allowances where id = ${data.allowanceId} and household_id = ${me.household_id} limit 1
     `;
     if (!rows[0]) throw new Error("پول تو جیبی پیدا نشد");
     const current = await db<{ id: string }>`
@@ -1412,6 +1448,16 @@ export const saveAllowancePayment = createServerFn({ method: "POST" })
         values (${crypto.randomUUID()}, ${data.allowanceId}, ${me.household_id}, ${data.jy}, ${data.jm}, ${data.rials}, ${data.note})
       `;
     }
+    await syncAllowancePaymentTransaction(db, {
+      allowanceId: data.allowanceId,
+      childId: rows[0].child_id,
+      householdId: me.household_id,
+      jy: data.jy,
+      jm: data.jm,
+      rials: data.rials,
+      note: data.note,
+      payerTitle: me.title,
+    });
     return snapshot(db, context.userId);
   });
 
@@ -1425,7 +1471,18 @@ export const deleteAllowancePayment = createServerFn({ method: "POST" })
     const db = await sql();
     const me = await mustMe(db, context.userId);
     assertParent(me);
-    await db`delete from allowance_payments where id = ${id} and household_id = ${me.household_id}`;
+    const rows = await db<{ allowance_id: string; jy: number; jm: number }>`
+      select allowance_id, jy, jm from allowance_payments
+      where id = ${id} and household_id = ${me.household_id}
+      limit 1
+    `;
+    const payment = rows[0];
+    if (payment) {
+      await db`delete from transactions
+        where id = ${`pocketpay:${payment.allowance_id}:${payment.jy}:${payment.jm}`}
+          and household_id = ${me.household_id}`;
+      await db`delete from allowance_payments where id = ${id} and household_id = ${me.household_id}`;
+    }
     return snapshot(db, context.userId);
   });
 

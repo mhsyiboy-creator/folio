@@ -85,6 +85,21 @@ export type Tx = {
   date: string;
 };
 
+export type TransactionScope = "all" | "public" | "me";
+
+export function isPublicTransaction(tx: Tx) {
+  return tx.kind === "expense" && tx.expenseOwnerMemberId == null;
+}
+
+export function isPersonalTransaction(tx: Tx) {
+  return !isPublicTransaction(tx);
+}
+
+export function belongsToMember(tx: Tx, memberId: string) {
+  if (!isPersonalTransaction(tx)) return false;
+  return tx.kind === "expense" ? tx.expenseOwnerMemberId === memberId : tx.memberId === memberId;
+}
+
 export type RecurringFrequency = "weekly" | "monthly";
 export type RecurringDecisionStatus = "confirmed" | "dismissed";
 

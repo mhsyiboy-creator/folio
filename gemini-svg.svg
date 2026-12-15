@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="100%" height="100%">
+  <defs>
+    
+    <linearGradient id="gold-bright" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF099" />
+      <stop offset="45%" stop-color="#FFC226" />
+      <stop offset="100%" stop-color="#FF6B00" />
+    </linearGradient>
+
+    <linearGradient id="gold-warm" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FFE066" />
+      <stop offset="50%" stop-color="#FF9900" />
+      <stop offset="100%" stop-color="#E63900" />
+    </linearGradient>
+
+    <linearGradient id="orange-deep" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFAA00" />
+      <stop offset="50%" stop-color="#FF5500" />
+      <stop offset="100%" stop-color="#B81D00" />
+    </linearGradient>
+
+    <linearGradient id="neck-grad" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE885" />
+      <stop offset="40%" stop-color="#FFA600" />
+      <stop offset="85%" stop-color="#FF5100" />
+      <stop offset="100%" stop-color="#C72C00" />
+    </linearGradient>
+
+    <linearGradient id="tail-grad" x1="50%" y1="0%" x2="20%" y2="100%">
+      <stop offset="0%" stop-color="#FFCC33" />
+      <stop offset="45%" stop-color="#FF7700" />
+      <stop offset="85%" stop-color="#E62E00" />
+      <stop offset="100%" stop-color="#991400" />
+    </linearGradient>
+
+    <linearGradient id="beak-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF5500" />
+      <stop offset="100%" stop-color="#FF9900" />
+    </linearGradient>
+
+    
+    <filter id="drop-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.22" />
+    </filter>
+  </defs>
+
+  <g filter="url(#drop-shadow)">
+    
+    <path d="M 425 495 C 330 505, 285 460, 265 415 C 315 445, 370 455, 445 450 Z" fill="url(#orange-deep)" />
+    <path d="M 455 465 C 335 470, 265 410, 238 310 C 295 375, 365 405, 475 415 Z" fill="url(#gold-warm)" />
+    <path d="M 480 430 C 345 425, 255 345, 235 205 C 295 295, 375 350, 505 375 Z" fill="url(#gold-bright)" />
+    
+    
+    <path d="M 520 395 C 375 375, 285 280, 282 125 C 330 225, 415 305, 550 345 Z" fill="url(#gold-bright)" />
+    <path d="M 555 365 C 430 340, 355 265, 328 182 C 385 245, 465 295, 585 325 Z" fill="url(#gold-warm)" />
+
+    
+    <path d="M 282 125 C 330 225, 415 305, 550 345" fill="none" stroke="#FFF6B3" stroke-width="2" opacity="0.7" />
+    <path d="M 235 205 C 295 295, 375 350, 505 375" fill="none" stroke="#FFF6B3" stroke-width="1.8" opacity="0.6" />
+    <path d="M 238 310 C 295 375, 365 405, 475 415" fill="none" stroke="#FFD65C" stroke-width="1.5" opacity="0.5" />
+
+    
+    <path d="M 615 335 
+             C 510 330, 465 270, 495 190 
+             C 520 125, 615 110, 675 155 
+             C 710 180, 725 220, 725 245
+             C 700 245, 680 235, 672 215
+             C 655 180, 600 175, 575 210
+             C 550 245, 585 295, 650 305 Z" fill="url(#neck-grad)" />
+
+    
+    <path d="M 488 265 C 470 245, 475 215, 495 195 C 488 220, 490 242, 498 258 Z" fill="#FF7700" />
+    <path d="M 495 220 C 485 190, 502 160, 528 145 C 512 168, 505 190, 506 212 Z" fill="#FFAA00" />
+    <path d="M 522 165 C 525 138, 552 122, 582 122 C 558 132, 542 145, 535 162 Z" fill="#FFD147" />
+    <path d="M 565 138 C 580 118, 610 115, 635 126 C 610 126, 590 132, 578 142 Z" fill="#FFE680" />
+
+    
+    <path d="M 672 200 C 688 205, 705 218, 712 238 L 692 248 C 685 232, 678 218, 672 200 Z" fill="#1A110B" />
+    <circle cx="693" cy="218" r="3.5" fill="#FFFFFF" />
+    <circle cx="694" cy="217" r="1.5" fill="#000000" />
+
+    
+    <path d="M 712 238 C 728 262, 742 292, 748 312 C 742 316, 732 310, 718 292 C 706 276, 698 260, 692 248 Z" fill="url(#beak-grad)" />
+    <path d="M 702 252 L 743 310" stroke="#331100" stroke-width="2" stroke-linecap="round" />
+
+    
+    <path d="M 445 450 
+             C 545 360, 705 335, 775 405 
+             C 805 435, 795 485, 765 505 
+             C 775 475, 765 445, 725 430 
+             C 645 400, 525 435, 465 510 Z" fill="url(#gold-bright)" />
+
+    
+    <path d="M 480 445 C 575 375, 700 365, 768 422" fill="none" stroke="#FFF2A6" stroke-width="2.2" opacity="0.75" />
+    <path d="M 470 475 C 565 400, 685 390, 755 442" fill="none" stroke="#FF6600" stroke-width="2" opacity="0.6" />
+
+    
+    <path d="M 455 645 
+             C 515 555, 625 530, 718 552 
+             C 675 615, 575 655, 445 660 Z" fill="url(#gold-warm)" />
+    <path d="M 465 642 C 535 580, 625 560, 712 554" fill="none" stroke="#FFE680" stroke-width="2" opacity="0.8" />
+    <path d="M 460 652 C 540 605, 615 588, 690 578" fill="none" stroke="#D93800" stroke-width="1.8" opacity="0.6" />
+
+    
+    <path d="M 520 420 
+             C 425 475, 385 575, 365 685 
+             C 348 765, 295 815, 232 835 
+             C 325 852, 425 815, 465 725 
+             C 495 655, 485 555, 545 465 
+             C 510 475, 480 450, 520 420 Z" fill="url(#tail-grad)" />
+
+    
+    <path d="M 485 465 C 425 545, 405 645, 375 735 C 350 795, 300 822, 245 834" fill="none" stroke="#FFCC4D" stroke-width="2.2" opacity="0.7" />
+    <path d="M 505 485 C 455 565, 440 655, 410 740 C 385 795, 335 825, 275 836" fill="none" stroke="#FF5500" stroke-width="2.5" opacity="0.65" />
+    <path d="M 520 510 C 480 585, 468 665, 440 735 C 415 785, 370 815, 315 832" fill="none" stroke="#991400" stroke-width="2" opacity="0.5" />
+  </g>
+</svg>

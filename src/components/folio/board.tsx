@@ -57,6 +57,7 @@ import {
 import {
   JALALI_MONTHS,
   behindCount,
+  belongsToMember,
   categoriesFor,
   categoryLabel,
   categoryTag,
@@ -70,6 +71,7 @@ import {
   gregorianIso,
   inJalaliMonth,
   isParent,
+  isPublicTransaction,
   jMonthLength,
   monthLabel,
   parseGregorianIso,
@@ -684,7 +686,16 @@ function Ledger({
     () => board.transactions.filter((tx) => inJalaliMonth(tx.date, month.jy, month.jm)),
     [board.transactions, month],
   );
-  const visible = filter === "all" ? monthTx : monthTx.filter((tx) => tx.memberId === filter);
+  const visible = filter === "all"
+    ? monthTx
+    : filter === "public"
+      ? monthTx.filter(isPublicTransaction)
+      : filter === "me"
+        ? monthTx.filter((tx) => belongsToMember(tx, board.me.id))
+        : monthTx.filter((tx) => tx.memberId === filter);
+  const visiblePublicInstallments = filter === "all" || filter === "public"
+    ? board.installments.filter((item) => item.visibility === "public")
+    : [];
   const income = sumKind(monthTx, "income");
   const expense = sumKind(monthTx, "expense");
   const remaining = income - expense;
@@ -693,7 +704,7 @@ function Ledger({
   const spendRatio = income > 0 ? Math.min(100, Math.round((expense / income) * 100)) : expense > 0 ? 100 : 0;
 
   // Personal finance ("مدیریت مالی من")
-  const myMonthTx = useMemo(() => monthTx.filter((tx) => tx.memberId === board.me.id), [monthTx, board.me.id]);
+  const myMonthTx = useMemo(() => monthTx.filter((tx) => belongsToMember(tx, board.me.id)), [monthTx, board.me.id]);
   const myIncome = sumKind(myMonthTx, "income");
   const myExpense = sumKind(myMonthTx, "expense");
   const myRemaining = myIncome - myExpense;
@@ -1101,7 +1112,7 @@ function Ledger({
               <button
                 type="button"
                 onClick={() => {
-                  setFilter(board.me.id);
+                  setFilter("me");
                   jumpToSection("tag-transactions");
                 }}
                 className="press h-10 rounded-xl border border-line bg-bg/70 px-3 text-xs font-medium text-fg hover:bg-raised"
@@ -1123,10 +1134,24 @@ function Ledger({
         </AnimatePresence>
       </m.section>
 
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-        <FilterChip active={filter === "all"} onClick={() => setFilter("all")}>
-          همه
-        </FilterChip>
+      <div className="mt-3 grid grid-cols-3 gap-1 rounded-md bg-raised/70 p-1" role="group" aria-label="نمای تراکنش‌ها">
+        {([
+          { id: "all", label: "همه" },
+          { id: "public", label: "عمومی" },
+          { id: "me", label: "من" },
+        ] as const).map((scope) => (
+          <button
+            key={scope.id}
+            type="button"
+            aria-pressed={filter === scope.id}
+            onClick={() => setFilter(scope.id)}
+            className={`press h-10 rounded-md text-sm transition-colors duration-150 ${filter === scope.id ? "bg-surface font-medium text-fg shadow-sm" : "text-muted hover:text-fg"}`}
+          >
+            {scope.label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-2 flex gap-2 overflow-x-auto pb-1" aria-label="فیلتر بر اساس عضو">
         {board.members.map((m) => (
           <FilterChip key={m.id} active={filter === m.id} onClick={() => setFilter(m.id)}>
             {m.title}
@@ -1241,16 +1266,32 @@ function Ledger({
 
       <ComingSoonTeaser canVote={canVote} />
 
-      <Fold id="tag-transactions" title="تراکنش‌ها" hint={`${formatPlain(visible.length)} مورد در این نما · #دسته‌ها`} open>
-        {visible.length === 0 ? (
-          <p className="text-sm text-muted">تراکنشی در این ماه نیست.</p>
-        ) : (
-          <ul className="-mx-1">
-            {visible.map((tx) => (
-              <TxRow key={tx.id} board={board} tx={tx} busy={busy} run={run} />
-            ))}
-          </ul>
-        )}
+      <Fold id="tag-transactions" title="تراکنش‌ها" hint={`${formatPlain(visible.length + visiblePublicInstallments.length)} مورد در ${filter === "all" ? "همه" : filter === "public" ? "عمومی" : filter === "me" ? "من" : memberTitle(board, filter)} · #دسته‌ها`} open>
+        {visiblePublicInstallments.length > 0 ? (
+          <section className="mb-4">
+            <h3 className="mb-2 text-xs font-medium text-muted">اقساط عمومی</h3>
+            <InstallmentList
+              items={visiblePublicInstallments}
+              empty="قسط عمومی‌ای نیست."
+              board={board}
+              month={month}
+              busy={busy}
+              run={run}
+            />
+          </section>
+        ) : null}
+        {visible.length === 0 && visiblePublicInstallments.length === 0 ? (
+          <p className="text-sm text-muted">در این نما موردی نیست.</p>
+        ) : visible.length > 0 ? (
+          <>
+            {visiblePublicInstallments.length > 0 ? <h3 className="mb-2 text-xs font-medium text-muted">تراکنش‌های ثبت‌شده</h3> : null}
+            <ul className="-mx-1">
+              {visible.map((tx) => (
+                <TxRow key={tx.id} board={board} tx={tx} busy={busy} run={run} />
+              ))}
+            </ul>
+          </>
+        ) : null}
       </Fold>
     </>
   );
@@ -1515,7 +1556,8 @@ function TxRow({
 }) {
   const [confirm, setConfirm] = useState(false);
   const [editing, setEditing] = useState(false);
-  const editable = canEdit(board, tx.memberId);
+  const isPocketPay = tx.id.startsWith("pocketpay:");
+  const editable = !isPocketPay && canEdit(board, tx.memberId);
   return (
     <li className="border-b border-line last:border-b-0">
       <MotionDetails
@@ -1533,9 +1575,9 @@ function TxRow({
                   ? `${tx.payerMemberId ? `پرداخت توسط ${memberTitle(board, tx.payerMemberId)}` : "پرداخت‌کننده ثبت نشده"} · ${
                       tx.expenseOwnerMemberId
                         ? `خصوصیِ ${memberTitle(board, tx.expenseOwnerMemberId)}`
-                        : "مشترک"
+                        : "عمومی · مشترک"
                     }`
-                  : memberTitle(board, tx.memberId)} · {formatJalaliDay(tx.date)}
+                  : `شخصیِ ${memberTitle(board, tx.memberId)}`} · {formatJalaliDay(tx.date)}
                 {tx.note ? ` · ${tx.note}` : ""}
               </span>
             </span>
@@ -1568,7 +1610,9 @@ function TxRow({
             </button>
           </div>
         ) : (
-          <p className="pb-3 text-xs text-faint">فقط سرپرست یا صاحب تراکنش می‌تواند آن را عوض کند.</p>
+          <p className="pb-3 text-xs text-faint">
+            {isPocketPay ? "این واریز با پرداخت پول توجیبی پیوند دارد و از بخش پول توجیبی مدیریت می‌شود." : "فقط سرپرست یا صاحب تراکنش می‌تواند آن را عوض کند."}
+          </p>
         )}
       </MotionDetails>
       <AnimatePresence initial={false}>

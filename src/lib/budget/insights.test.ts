@@ -7,6 +7,7 @@ import {
   distributeMonthlyExpenses,
   topExpenseInsights,
 } from "./insights.ts";
+import { belongsToMember, isPublicTransaction } from "./model.ts";
 import type { Board, Tx } from "./model.ts";
 
 const members: Board["members"] = [
@@ -38,6 +39,20 @@ function tx(
     date,
   };
 }
+
+test("transaction scope distinguishes public, private, and recipient income", () => {
+  const shared = tx("shared", "2026-03-22", 100, "مشترک", "food", null);
+  const privateExpense = tx("private", "2026-03-22", 100, "شخصی", "food", "m2");
+  const allowance = { ...shared, id: "allowance", kind: "income" as const, memberId: "m2", category: "gift" };
+
+  assert.equal(isPublicTransaction(shared), true);
+  assert.equal(isPublicTransaction(privateExpense), false);
+  assert.equal(belongsToMember(shared, "m1"), false);
+  assert.equal(belongsToMember(privateExpense, "m2"), true);
+  assert.equal(belongsToMember(privateExpense, "m1"), false);
+  assert.equal(belongsToMember(allowance, "m2"), true);
+  assert.equal(belongsToMember(allowance, "m1"), false);
+});
 
 test("monthly comparison respects Jalali new-year boundaries and missing history", () => {
   const rows = [

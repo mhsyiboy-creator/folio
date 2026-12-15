@@ -2,6 +2,10 @@
 
 This log records only changes that can be verified from the current workspace; it does not claim to be a complete application history.
 
+## 2026-12-15
+
+- Pocket-money payments and approvals now synchronize idempotently to recipient-owned income transactions; deleting a payment removes its linked transaction. Added All/Public/Me transaction scopes and tests for public/private/recipient ownership filtering. No schema or migration changes.
+
 ## 2026-12-14
 
 - Added a live Tehran clock to the signed-in household header, with Persian-calendar date/time, a one-time TimeAPI synchronization and silent browser-clock fallback, plus blur/fade digit and word transitions.

@@ -58,6 +58,11 @@ Important role distinctions:
 
 `openHousehold()` lazily creates a household/member when an authenticated user has no member row. It currently checks for any admin globally before deciding whether the new member is the first admin. See the finding in the [project guide](../info_for_ai_agent.md#verified-findings-to-preserve-or-confirm); the intended scope should be confirmed before changing it.
 
+## PocketPay ledger sync and transaction scopes
+
+- Recording or approving a monthly pocket-money payment also upserts a linked income row in `transactions`, assigned to the recipient (`member_id` and private owner) so it appears in the recipient's “مدیریت مالی من” totals. The deterministic `pocketpay:<allowanceId>:<jalaliYear>:<jalaliMonth>` transaction ID keeps updates idempotent; deleting the payment removes its linked row. This uses the existing schema only.
+- The transaction panel has All, Public, and Me scopes in addition to member filters. Public contains household-shared expenses (`expense_owner_member_id` null) and also surfaces installments with `public` visibility in a distinct subsection; All includes those same public installments. Me includes personal expenses by beneficiary and incomes by recipient. “All” retains every transaction. For a transaction associated with a member, the legacy member filter remains available.
+
 ## Money, dates, and calculations
 
 - Database columns use `rials`/`monthly_rials` (`bigint`); form input goes through `parseRials`, which accepts Persian, Arabic, and ASCII digits and requires a positive safe integer.

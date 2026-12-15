@@ -156,8 +156,8 @@ export async function dispatchBrowserNotification(title: string, body: string): 
         const tag = `folio-${Date.now()}`;
         await reg.showNotification(title, {
           body,
-          icon: "/favicon.png",
-          badge: "/favicon.png",
+          icon: "/gemini-svg.svg",
+          badge: "/gemini-svg.svg",
           dir: "rtl",
           lang: "fa",
           tag,
@@ -177,7 +177,7 @@ export async function dispatchBrowserNotification(title: string, body: string): 
   try {
     const notification = new window.Notification(title, {
       body,
-      icon: "/favicon.png",
+      icon: "/gemini-svg.svg",
       dir: "rtl",
       lang: "fa",
     });
